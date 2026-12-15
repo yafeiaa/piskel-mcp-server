@@ -257,6 +257,7 @@ export class Piskel {
       layers: this.layers.map(layer => ({
         name: layer.getName(),
         opacity: layer.getOpacity(),
+        blendMode: layer.blendMode,
         visible: layer.isVisible(),
         frames: layer.getFrames().map(frame => frame.toArray()),
       })),

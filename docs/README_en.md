@@ -95,7 +95,31 @@ Once connected, you can create pixel art using natural language:
 "Export as animated GIF"
 ```
 
+## Programmable Pipeline
+
+Conversational tools suit small edits. Larger pictures are better produced by a script that sends everything in one call. Each call is atomic: if it fails, the project is left as it was.
+
+- `execute_batch` applies up to 4096 ordered drawing commands. If command 7 fails, none is applied and the error names it: `commands[7] (draw_line): ...`.
+- `import_scene` creates a layered project from one JSON manifest of canvas size, layer PNGs and per-frame images.
+- `preview_project`, `preview_region` and `preview_animation` return a PNG or GIF inline without writing files.
+- `save_snapshot`, `restore_snapshot` and `list_snapshots` keep named checkpoints of the whole project.
+- `export_piskel`, `import_piskel`, `export_aseprite` and `import_aseprite` exchange layered files with the Piskel editor and Aseprite. `export_atlas` and `export_tilemap` write game-ready sheets with JSON sidecars.
+
+Node scripts can use `Canvas`, `Scene` and `PixelArtClient` from `dist/sdk/index.js` to compute pixels, assemble layers and call the server. After building, run `node docs/examples/sdk-scene.mjs` to generate a six-frame sunset animation, its atlas and a Piskel project in `output/sdk-scene/`.
+
+The agent workflow is in [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md); copy that folder into `.claude/skills/` or `~/.claude/skills/` to use it. See [pipeline.md](./pipeline.md), [primitives.md](./primitives.md), [animation.md](./animation.md) and [interchange.md](./interchange.md) for the details.
+
 ## MCP Tools
+
+### Programmable Pipeline
+- `import_scene` - Create a layered project from a manifest
+- `execute_batch` - Apply ordered drawing commands atomically
+- `replace_layer` - Replace one layer frame from a PNG
+- `preview_project`, `preview_region`, `preview_animation` - Inline previews
+- `save_snapshot`, `restore_snapshot`, `list_snapshots` - Named checkpoints
+- `draw_ascii`, `stamp_sprite`, `draw_pattern`, `mirror_region`, `draw_polygon`, `draw_bezier`, `draw_gradient`, `palette_quantize`, `dither`, `apply_mask` - Drawing primitives
+- `export_piskel`, `import_piskel`, `export_aseprite`, `import_aseprite` - Layered file interchange
+- `export_atlas`, `export_tilemap`, `preview_onion_skin`, `diff_frames`, `validate_asset` - Game exports and checks
 
 ### Project Management
 - `create_project` - Create a new pixel art project

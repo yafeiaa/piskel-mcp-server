@@ -6,3 +6,5 @@ output/
 .env
 .env.local
 personalREADME.md
+.piskel-mcp/
+__pycache__/

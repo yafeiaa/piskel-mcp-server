@@ -3,7 +3,7 @@
 [![CI](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-[English](./docs/README_en.md) · [快速开始](#快速开始) · [运行兔灯示例](#运行兔灯示例) · [动画素材包](#动画素材包) · [工具索引](#工具索引)
+[English](./docs/README_en.md) · [快速开始](#快速开始) · [可编程绘制](#可编程绘制) · [运行兔灯示例](#运行兔灯示例) · [动画素材包](#动画素材包) · [工具索引](#工具索引)
 
 **让 AI 用代码画像素画。从一盏会晃的兔灯，到一座落雪的洛阳城，都不需要文生图模型。**
 
@@ -64,6 +64,28 @@ npm run build
 > 保持远山、店铺和灯光不动。只让雪花向右下方飘，做成 8 帧循环。导出 GIF 预览，再给我一张 4 列的原尺寸透明雪花雪碧图。
 
 默认项目保存在服务工作目录的 `.piskel-mcp/` 下。可以在客户端的服务配置中添加 `env`，把 `PISKEL_DATA_DIR` 指向固定目录。导出的 `outputPath` 也是**服务所在机器**上的路径。
+
+## 可编程绘制
+
+对话式工具适合小改动。成规模的画面交给脚本：脚本生成图层或绘制指令，一次调用交给服务。整批原子生效，出错时项目保持原样。
+
+- **批量指令** `execute_batch`：一次执行最多 4096 条有序指令，包括矩形、线、圆、字符画、镜像、渐变和抖动。第 7 条出错时整批都不生效，错误信息会指出位置：`commands[7] (draw_line): ...`。
+- **场景清单** `import_scene`：用一个 JSON 描述画布、分层 PNG 和逐帧图片，一次创建整个分层工程。
+- **原位预览** `preview_project`、`preview_region`、`preview_animation`：直接返回 PNG 或 GIF，不写文件。
+- **快照** `save_snapshot`、`restore_snapshot`、`list_snapshots`：按名字保存和恢复整个工程。
+- **互通与游戏导出**：`export_piskel`、`import_piskel` 读写 Piskel 工程，`export_aseprite`、`import_aseprite` 读写 Aseprite 工程，`export_atlas` 和 `export_tilemap` 导出图集与瓦片。
+
+```json
+{"projectId": "demo", "commands": [
+  {"op": "add_layer", "layerName": "Roof"},
+  {"op": "draw_rectangle", "layerIndex": 1, "x0": 0, "y0": 0, "x1": 31, "y1": 7, "color": "#3b2f2f", "filled": true},
+  {"op": "mirror_region", "layerIndex": 1, "x": 0, "y": 0, "width": 16, "height": 8, "axis": "vertical"}
+]}
+```
+
+Node 脚本可以直接用 `dist/sdk/index.js` 里的 `Canvas`、`Scene` 和 `PixelArtClient` 计算像素、组装图层并调用服务。构建后运行 `node docs/examples/sdk-scene.mjs`，会在 `output/sdk-scene/` 生成一段六帧的日落动画、图集和 Piskel 工程。
+
+给代理用的工作流写在 [skills/pixel-art/SKILL.md](./skills/pixel-art/SKILL.md)，复制到 `.claude/skills/` 或 `~/.claude/skills/` 即可使用。完整说明见 [docs/pipeline.md](./docs/pipeline.md)、[docs/primitives.md](./docs/primitives.md)、[docs/animation.md](./docs/animation.md) 和 [docs/interchange.md](./docs/interchange.md)。
 
 ## 运行兔灯示例
 
@@ -135,8 +157,10 @@ node docs/examples/rabbit-lantern.mjs
 - **变换**：`flip_horizontal`、`flip_vertical`、`rotate`、`shift_frame`、`copy_region`
 - **调色与批处理**：`create_palette`、`get_palette`、`list_palettes`、`add_palette_color`、`remove_palette_color`、`get_used_colors`、`replace_color`、`swap_colors`、`hue_shift_recolor`、`generate_variants`
 - **导出**：`export_png`、`export_gif`、`export_sprite_sheet`
+- **可编程管线**：`import_scene`、`execute_batch`、`replace_layer`、`preview_project`、`preview_region`、`preview_animation`、`save_snapshot`、`restore_snapshot`、`list_snapshots`、`draw_ascii`、`stamp_sprite`、`draw_pattern`、`mirror_region`、`draw_polygon`、`draw_bezier`、`draw_gradient`、`palette_quantize`、`dither`、`apply_mask`、`set_layer_blend_mode`、`validate_asset`、`diff_frames`、`preview_onion_skin`
+- **互通与游戏导出**：`export_piskel`、`import_piskel`、`export_aseprite`、`import_aseprite`、`export_atlas`、`export_tilemap`
 
-大场景建议让编程助手写脚本生成坐标，分批调用 `draw_pixels`，不要在对话里逐个列出几十万个像素。检查细节用 PNG；预览动画用 GIF；需要在游戏里控制播放速度时，导出原尺寸雪碧图。
+大场景建议让编程助手写脚本生成图层或指令，用 `import_scene` 或 `execute_batch` 一次提交，不要在对话里逐个列出几十万个像素。检查细节用 PNG；预览动画用 GIF；需要在游戏里控制播放速度时，导出原尺寸雪碧图。
 
 ## 贡献与许可
 

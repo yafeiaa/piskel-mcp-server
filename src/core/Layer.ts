@@ -12,7 +12,11 @@
 
 import { Frame } from './Frame.js';
 
+export const blendModes = ['normal', 'multiply', 'screen', 'overlay'] as const;
+export type BlendMode = typeof blendModes[number];
+
 export interface LayerData {
+  blendMode?: BlendMode;
   name: string;
   opacity?: number;
   visible?: boolean;
@@ -23,6 +27,7 @@ export interface LayerData {
  * Layer represents a collection of frames at the same z-index.
  */
 export class Layer {
+  blendMode: BlendMode = 'normal';
   private name: string;
   private frames: Frame[];
   private opacity: number;
@@ -52,6 +57,7 @@ export class Layer {
    */
   static fromJSON(data: LayerData, frameWidth: number, frameHeight: number): Layer {
     const layer = new Layer(data.name);
+    layer.blendMode = data.blendMode ?? 'normal';
     if (data.opacity !== undefined) layer.setOpacity(data.opacity);
     if (data.visible !== undefined) layer.setVisible(data.visible);
     for (const frameData of data.frames) {
