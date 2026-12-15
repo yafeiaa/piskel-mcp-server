@@ -1,11 +1,15 @@
 # Piskel MCP Server
 
 [![CI](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](../LICENSE)
 
 Piskel 像素画编辑器的 MCP（Model Context Protocol）服务器。让 AI 助手能够通过 MCP 协议创建和操作像素画。
 
 [English](./README_en.md) | [简体中文](./README_zh.md)
+
+[![神都洛阳·雪霁万家灯](./examples/luoyang.png)](../README.md)
+
+[查看从 14 层像素到洛阳雪景的绘制过程](../README.md#一座城是怎么画出来的) · [下载分层工程](./examples/luoyang.piskel) · [运行兔灯动画与批量换色示例](../README.md#运行兔灯示例)
 
 ## 功能特点
 
@@ -71,38 +75,38 @@ npm run build
 ## MCP 工具
 
 ### 项目管理
-- `piskel_create_project` - 创建新像素画项目
-- `piskel_list_projects` - 列出所有项目
-- `piskel_get_project_info` - 获取项目详情
-- `piskel_delete_project` - 删除项目
+- `create_project` - 创建新像素画项目
+- `list_projects` - 列出所有项目
+- `get_project_info` - 获取项目详情
+- `delete_project` - 删除项目
 
 ### 图层管理
-- `piskel_add_layer` - 添加新图层
-- `piskel_remove_layer` - 移除图层
+- `add_layer` - 添加新图层
+- `remove_layer` - 移除图层
 
 ### 帧管理
-- `piskel_add_frame` - 添加新帧
-- `piskel_remove_frame` - 移除帧
-- `piskel_duplicate_frame` - 复制帧
+- `add_frame` - 添加新帧
+- `remove_frame` - 移除帧
+- `duplicate_frame` - 复制帧
 
 ### 绘图工具
-- `piskel_draw_pixel` - 绘制单个像素
-- `piskel_draw_pixels` - 绘制多个像素
-- `piskel_draw_line` - 绘制线条
-- `piskel_draw_rectangle` - 绘制矩形
-- `piskel_draw_circle` - 绘制圆形
-- `piskel_fill_area` - 洪水填充
-- `piskel_erase_pixel` - 擦除像素
-- `piskel_clear_frame` - 清空帧
+- `draw_pixel` - 绘制单个像素
+- `draw_pixels` - 绘制多个像素
+- `draw_line` - 绘制线条
+- `draw_rectangle` - 绘制矩形
+- `draw_circle` - 绘制圆形
+- `fill_area` - 洪水填充
+- `erase_pixel` - 擦除像素
+- `clear_frame` - 清空帧
 
 ### 数据读取
-- `piskel_get_pixel` - 获取像素颜色
-- `piskel_get_frame_data` - 获取帧像素数据
+- `get_pixel` - 获取像素颜色
+- `get_frame_data` - 获取帧像素数据
 
 ### 导出
-- `piskel_export_png` - 导出为 PNG
-- `piskel_export_gif` - 导出为 GIF
-- `piskel_export_sprite_sheet` - 导出为雪碧图
+- `export_png` - 导出为 PNG
+- `export_gif` - 导出为 GIF
+- `export_sprite_sheet` - 导出为雪碧图
 
 ## 贡献指南
 

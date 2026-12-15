@@ -1,9 +1,19 @@
 # Piskel MCP Server
 
 [![CI](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](../LICENSE)
 
 MCP Server for Piskel pixel art editor. Enables AI assistants to create and manipulate pixel art through the Model Context Protocol.
+
+![Winter in Luoyang at sunset](./examples/luoyang.png)
+
+A coding model designed the scene, computed the pixels in Python, and sent them to the server in batches using `draw_pixels`. No text-to-image model was used. As models get better at planning a composition, writing reusable drawing routines and revising a preview, the same MCP tools can produce increasingly detailed assets.
+
+[Open the 14-layer Piskel project](./examples/luoyang.piskel) · [See the drawing stages](../README.md#一座城是怎么画出来的)
+
+<img src="./examples/rabbit-lantern.gif" width="144" alt="Animated rabbit lantern"> <img src="./examples/rabbit-jade.png" width="144" alt="Jade variant"> <img src="./examples/rabbit-iris.png" width="144" alt="Iris variant">
+
+After building, run `node docs/examples/rabbit-lantern.mjs` from the repository root. The [example](./examples/rabbit-lantern.mjs) starts the local MCP server and writes an eight-frame GIF, transparent sprite sheets and three colorways to `output/rabbit-lantern/`. No API key required.
 
 ## Features
 
@@ -75,42 +85,42 @@ Once connected, you can create pixel art using natural language:
 ## MCP Tools
 
 ### Project Management
-- `piskel_create_project` - Create a new pixel art project
-- `piskel_list_projects` - List all projects
-- `piskel_get_project_info` - Get project details
-- `piskel_delete_project` - Delete a project
+- `create_project` - Create a new pixel art project
+- `list_projects` - List all projects
+- `get_project_info` - Get project details
+- `delete_project` - Delete a project
 
 ### Layer Management
-- `piskel_add_layer` - Add a new layer
-- `piskel_remove_layer` - Remove a layer
+- `add_layer` - Add a new layer
+- `remove_layer` - Remove a layer
 
 ### Frame Management
-- `piskel_add_frame` - Add a new frame
-- `piskel_remove_frame` - Remove a frame
-- `piskel_duplicate_frame` - Duplicate a frame
+- `add_frame` - Add a new frame
+- `remove_frame` - Remove a frame
+- `duplicate_frame` - Duplicate a frame
 
 ### Drawing Tools
-- `piskel_draw_pixel` - Draw a single pixel
-- `piskel_draw_pixels` - Draw multiple pixels
-- `piskel_draw_line` - Draw a line
-- `piskel_draw_rectangle` - Draw a rectangle
-- `piskel_draw_circle` - Draw a circle
-- `piskel_fill_area` - Flood fill
-- `piskel_erase_pixel` - Erase pixels
-- `piskel_clear_frame` - Clear a frame
+- `draw_pixel` - Draw a single pixel
+- `draw_pixels` - Draw multiple pixels
+- `draw_line` - Draw a line
+- `draw_rectangle` - Draw a rectangle
+- `draw_circle` - Draw a circle
+- `fill_area` - Flood fill
+- `erase_pixel` - Erase pixels
+- `clear_frame` - Clear a frame
 
 ### Data Reading
-- `piskel_get_pixel` - Get pixel color
-- `piskel_get_frame_data` - Get frame pixel data
+- `get_pixel` - Get pixel color
+- `get_frame_data` - Get frame pixel data
 
 ### Export
-- `piskel_export_png` - Export as PNG
-- `piskel_export_gif` - Export as GIF
-- `piskel_export_sprite_sheet` - Export as sprite sheet
+- `export_png` - Export as PNG
+- `export_gif` - Export as GIF
+- `export_sprite_sheet` - Export as sprite sheet
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup and pull request guidelines.
+See [CONTRIBUTING.md](./CONTRIBUTING_en.md) for development setup and pull request guidelines.
 
 ## License
 
