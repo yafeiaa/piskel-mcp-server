@@ -26,6 +26,19 @@ After building, run `node docs/examples/rabbit-lantern.mjs` from the repository 
 
 ## Examples
 
+![Midnight express crossing a moonlit lake](./examples/loops/train.gif)
+
+<p>
+  <img src="./examples/loops/fox.gif" alt="Running fox">
+  <img src="./examples/loops/potion.gif" alt="Bubbling potion">
+  <img src="./examples/loops/portal.gif" alt="Spinning portal">
+  <img src="./examples/loops/coin.gif" alt="Rotating coin">
+</p>
+
+After building, run `node docs/examples/loops/render.mjs` for all five loops, or append names such as `train fox` to select a subset. The [renderer](./examples/loops/render.mjs) duplicates the scenery before animating the train between two static layers. For the fox it mirrors each frame **before** packing the left-facing sheet, keeping the frame order intact.
+
+[Sprite sheets and frame sizes](./examples/loops/README.md) · [Scene code](./examples/loops/train.mjs) · [Sprite code](./examples/loops/sprites.mjs)
+
 Gallery of pixel art created with Piskel MCP Server:
 
 | Sprite | Animated GIF | Sprite Sheet |

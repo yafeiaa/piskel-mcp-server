@@ -3,7 +3,7 @@
 [![CI](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-[English](./docs/README_en.md) · [快速开始](#快速开始) · [运行兔灯示例](#运行兔灯示例) · [工具索引](#工具索引)
+[English](./docs/README_en.md) · [快速开始](#快速开始) · [运行兔灯示例](#运行兔灯示例) · [动画素材包](#动画素材包) · [工具索引](#工具索引)
 
 **让 AI 用代码画像素画。从一盏会晃的兔灯，到一座落雪的洛阳城，都不需要文生图模型。**
 
@@ -90,6 +90,23 @@ node docs/examples/rabbit-lantern.mjs
 - `jade/`、`iris/`：`generate_variants` 一次处理首帧和整张雪碧图，只替换灯纸的五种颜色，保留金饰、白兔和透明边缘。
 
 试着改一下脚本里的 `palettes`，或把 `icon` 中的兔子换成自己的图案。再运行一次，动画和所有配色都会一起更新。
+
+## 动画素材包
+
+![月夜列车：列车在湖面上方穿过石桥，近岸松树遮住车身](./docs/examples/loops/train.gif)
+
+《月夜列车》分三层绘制。远山和石桥在底层，松树在顶层。用 `duplicate_frame` 复制底稿后，48 帧只需更新中间层的列车、流星和水面反光。
+
+<p>
+  <img src="./docs/examples/loops/fox.gif" alt="奔跑小狐">
+  <img src="./docs/examples/loops/potion.gif" alt="冒泡药水">
+  <img src="./docs/examples/loops/portal.gif" alt="星环传送门">
+  <img src="./docs/examples/loops/coin.gif" alt="旋转金币">
+</p>
+
+构建后运行 `node docs/examples/loops/render.mjs`，即可在 `output/loops/` 生成五个 GIF 和六张雪碧图。小狐有[向右](./docs/examples/loops/fox.png)和[向左](./docs/examples/loops/fox-left.png)两套动作，使用 `flip_horizontal` 逐帧镜像，帧序不变。
+
+[下载雪碧图与查看切图参数](./docs/examples/loops/README.md) · [场景源码](./docs/examples/loops/train.mjs) · [精灵源码](./docs/examples/loops/sprites.mjs) · [MCP 调用示例](./docs/examples/loops/render.mjs)
 
 ## 更多作品
 
