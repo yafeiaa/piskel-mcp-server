@@ -22,6 +22,10 @@ Piskel 像素画编辑器的 MCP（Model Context Protocol）服务器。让 AI �
 
 ## 示例展示
 
+![月夜列车驶过湖面](./examples/loops/train.gif)
+
+构建后运行 `node docs/examples/loops/render.mjs`，可生成月夜列车、奔跑小狐、冒泡药水、星环传送门和旋转金币。[查看五组动图、源码和雪碧图切图参数](./examples/loops/README.md)。
+
 使用 Piskel MCP Server 创建的像素艺术作品：
 
 | 精灵图 | 动画 GIF | 雪碧图 |
