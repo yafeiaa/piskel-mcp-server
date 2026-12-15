@@ -76,7 +76,29 @@ npm run build
 "导出为动画 GIF"
 ```
 
+## 可编程管线
+
+对话式工具适合小改动。成规模的画面交给脚本一次提交，每次调用都原子生效，出错时项目保持原样。
+
+- `execute_batch`：一次执行最多 4096 条有序绘制指令。第 7 条出错时整批不生效，错误信息会指出位置。
+- `import_scene`：用一个 JSON 清单描述画布、分层 PNG 和逐帧图片，一次创建分层工程。
+- `preview_project`、`preview_region`、`preview_animation`：直接返回 PNG 或 GIF，不写文件。
+- `save_snapshot`、`restore_snapshot`、`list_snapshots`：按名字保存和恢复整个工程。
+- `export_piskel`、`import_piskel`、`export_aseprite`、`import_aseprite`：与 Piskel 编辑器和 Aseprite 交换分层工程。`export_atlas` 和 `export_tilemap` 导出图集与瓦片。
+
+Node 脚本可以用 `dist/sdk/index.js` 里的 `Canvas`、`Scene` 和 `PixelArtClient`。构建后运行 `node docs/examples/sdk-scene.mjs`，会在 `output/sdk-scene/` 生成一段六帧的日落动画、图集和 Piskel 工程。代理工作流见 [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md)，详细说明见 [pipeline.md](./pipeline.md)。
+
 ## MCP 工具
+
+### 可编程管线
+- `import_scene` - 从清单创建分层工程
+- `execute_batch` - 原子执行有序绘制指令
+- `replace_layer` - 用 PNG 替换一个图层帧
+- `preview_project`、`preview_region`、`preview_animation` - 原位预览
+- `save_snapshot`、`restore_snapshot`、`list_snapshots` - 命名快照
+- `draw_ascii`、`stamp_sprite`、`draw_pattern`、`mirror_region`、`draw_polygon`、`draw_bezier`、`draw_gradient`、`palette_quantize`、`dither`、`apply_mask` - 绘图原语
+- `export_piskel`、`import_piskel`、`export_aseprite`、`import_aseprite` - 分层工程互通
+- `export_atlas`、`export_tilemap`、`preview_onion_skin`、`diff_frames`、`validate_asset` - 游戏导出与检查
 
 ### 项目管理
 - `create_project` - 创建新像素画项目

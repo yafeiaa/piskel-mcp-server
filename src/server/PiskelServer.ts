@@ -13,6 +13,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {
+  CallToolResult,
   CallToolRequestSchema,
   ListToolsRequestSchema,
   Tool,
@@ -24,6 +25,9 @@ import express from 'express';
 import cors from 'cors';
 import { PNG } from 'pngjs';
 
+import { pipelineTools, runPipeline } from './pipeline.js';
+import { decodeImage, imageMode, pasteImage } from '../tools/scene.js';
+import { checkSize } from '../tools/batch.js';
 import { Frame } from '../core/Frame.js';
 import { Layer } from '../core/Layer.js';
 import { Piskel } from '../core/Piskel.js';
@@ -111,8 +115,9 @@ export class PiskelServer {
     });
   }
 
-  private getTools(): Tool[] {
+  private getTools(local = true): Tool[] {
     return [
+      ...pipelineTools(local),
       // Project management
       {
         name: 'create_project',
@@ -1308,6 +1313,7 @@ export class PiskelServer {
               type: 'string',
               description: 'Absolute file path to a PNG file on disk (alternative to pngBase64)',
             },
+            mode: { type: 'string', enum: ['overlay', 'replace', 'blend'], description: 'overlay (default) skips transparent pixels; replace clears the destination; blend uses source-over.' },
             autoCreate: {
               type: 'boolean',
               description: 'If the project does not exist, create it automatically with the PNG\'s exact dimensions, one layer and one frame (default: false)',
@@ -1409,9 +1415,23 @@ export class PiskelServer {
 
   private async handleToolCall(
     name: string,
-    args: Record<string, unknown>
-  ): Promise<{ content: Array<{ type: string; text: string }> }> {
+    args: Record<string, unknown>,
+    local = true
+  ): Promise<CallToolResult> {
     try {
+      const pipeline = runPipeline({
+        projects: this.projects,
+        dataDir: this.dataDir,
+        local,
+        commit: (id, draft) => {
+          // Write before publishing. A failed save leaves the live project and pending save intact.
+          saveProject(this.dataDir, id, draft);
+          clearTimeout(this.saveTimers.get(id));
+          this.saveTimers.delete(id);
+          this.projects.set(id, draft);
+        },
+      }, name, args);
+      if (pipeline) return pipeline;
       const result = await this.executeToolCall(name, args);
       return {
         content: [
@@ -1424,6 +1444,7 @@ export class PiskelServer {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       return {
+        isError: true,
         content: [
           {
             type: 'text',
@@ -1799,7 +1820,8 @@ export class PiskelServer {
           (args.frameIndex as number) ?? 0,
           args.pngBase64 as string | undefined,
           args.filePath as string | undefined,
-          (args.autoCreate as boolean) ?? false
+          (args.autoCreate as boolean) ?? false,
+          imageMode.default('overlay').parse(args.mode)
         );
         case 'hue_shift_recolor':
           return this.hueShiftRecolorTool(
@@ -1838,6 +1860,8 @@ export class PiskelServer {
       throw new Error(`Project "${projectId}" already exists`);
     }
 
+    if (!projectId || projectId === '__palettes__') throw new Error('Invalid project ID');
+    checkSize(width, height, 1, 1);
     const descriptor = { name: name ?? projectId };
     const piskel = new Piskel(width, height, 1, descriptor);
 
@@ -1875,6 +1899,7 @@ export class PiskelServer {
           name: layer?.getName() ?? `Layer ${i}`,
           frameCount: layer?.size() ?? 0,
           opacity: layer?.getOpacity() ?? 1,
+          blendMode: layer?.blendMode,
           visible: layer?.isVisible() ?? true,
         };
       }),
@@ -1912,6 +1937,7 @@ export class PiskelServer {
     const name = layerName ?? `Layer ${piskel.getLayerCount()}`;
     const layer = new Layer(name);
 
+    checkSize(piskel.width, piskel.height, piskel.getLayerCount() + 1, piskel.getFrameCount());
     // Add frames to match existing frame count
     const frameCount = piskel.getFrameCount();
     for (let i = 0; i < frameCount; i++) {
@@ -1935,6 +1961,7 @@ export class PiskelServer {
       throw new Error(`Layer ${layerIndex} not found`);
     }
 
+    if (piskel.getLayerCount() === 1) throw new Error('Cannot remove the last layer');
     piskel.removeLayer(layer);
     this.scheduleSave(projectId);
     return { success: true, layerIndex };
@@ -1944,6 +1971,7 @@ export class PiskelServer {
   private addFrame(projectId: string, _layerIndex: number): object {
     const piskel = this.getProject(projectId);
 
+    checkSize(piskel.width, piskel.height, piskel.getLayerCount(), piskel.getFrameCount() + 1);
     // Add frame to all layers
     for (let i = 0; i < piskel.getLayerCount(); i++) {
       const layer = piskel.getLayerAt(i);
@@ -1966,6 +1994,7 @@ export class PiskelServer {
       throw new Error(`Frame index ${frameIndex} out of range`);
     }
 
+    if (piskel.getFrameCount() === 1) throw new Error('Cannot remove the last frame');
     // Remove frame from all layers
     for (let i = 0; i < piskel.getLayerCount(); i++) {
       const layer = piskel.getLayerAt(i);
@@ -1985,6 +2014,7 @@ export class PiskelServer {
       throw new Error(`Frame index ${frameIndex} out of range`);
     }
 
+    checkSize(piskel.width, piskel.height, piskel.getLayerCount(), piskel.getFrameCount() + 1);
     // Duplicate frame in all layers
     for (let i = 0; i < piskel.getLayerCount(); i++) {
       const layer = piskel.getLayerAt(i);
@@ -2663,6 +2693,7 @@ export class PiskelServer {
   ): object {
     const piskel = this.getProject(projectId);
 
+    if (sourceLayerIndex === targetLayerIndex) throw new Error('Choose two distinct layers');
     const sourceLayer = piskel.getLayerAt(sourceLayerIndex);
     if (!sourceLayer) {
       throw new Error(`Source layer ${sourceLayerIndex} not found`);
@@ -2810,6 +2841,7 @@ export class PiskelServer {
     const oldWidth = piskel.getWidth();
     const oldHeight = piskel.getHeight();
 
+    checkSize(newWidth, newHeight, piskel.getLayerCount(), piskel.getFrameCount());
     if (newWidth <= 0 || newHeight <= 0) {
       throw new Error(`Invalid canvas dimensions: ${newWidth}x${newHeight}`);
     }
@@ -3047,33 +3079,17 @@ export class PiskelServer {
     projectId: string,
     layerIndex: number,
     frameIndex: number,
-    pngBase64?: string,
-    filePath?: string,
-    autoCreate: boolean = false
+    pngBase64: string | undefined,
+    filePath: string | undefined,
+    autoCreate: boolean,
+    mode: ReturnType<typeof imageMode.parse>
   ): object {
     if (!pngBase64 && !filePath) {
       throw new Error('Either pngBase64 or filePath must be provided');
     }
 
-    // Get PNG buffer from base64 or file
-    let pngBuffer: Buffer;
-    if (filePath) {
-      if (!fs.existsSync(filePath)) {
-        throw new Error(`File not found: ${filePath}`);
-      }
-      pngBuffer = fs.readFileSync(filePath);
-    } else {
-      // Strip data URI prefix if present
-      let b64 = pngBase64!;
-      if (b64.startsWith('data:')) {
-        b64 = b64.split(',')[1] || b64;
-      }
-      pngBuffer = Buffer.from(b64, 'base64');
-    }
-
-    // Decode PNG
-    const png = PNG.sync.read(pngBuffer);
-    const { width: imgWidth, height: imgHeight, data: imgData } = png;
+    const png = decodeImage({ file: filePath, pngBase64 }, file => fs.readFileSync(file));
+    const { width: imgWidth, height: imgHeight } = png;
 
     let projectCreated = false;
     if (!this.projects.has(projectId) && autoCreate) {
@@ -3095,32 +3111,7 @@ export class PiskelServer {
       throw new Error(`Frame ${frameIndex} not found on layer ${layerIndex}. Add it first with add_frame.`);
     }
 
-    // Copy pixels from PNG into frame
-    const maxX = Math.min(imgWidth, projectWidth);
-    const maxY = Math.min(imgHeight, projectHeight);
-    let pixelsImported = 0;
-    let transparentSkipped = 0;
-
-    for (let y = 0; y < maxY; y++) {
-      for (let x = 0; x < maxX; x++) {
-        const srcIdx = (y * imgWidth + x) * 4;
-        const r = imgData[srcIdx];
-        const g = imgData[srcIdx + 1];
-        const b = imgData[srcIdx + 2];
-        const a = imgData[srcIdx + 3];
-
-        if (a === 0) {
-          transparentSkipped++;
-          continue;
-        }
-
-        // Convert RGBA to AABBGGRR (little-endian Uint32)
-        const colorInt = ((a << 24) >>> 0) + (b << 16) + (g << 8) + r;
-        frame.setPixel(x, y, colorInt);
-        pixelsImported++;
-      }
-    }
-
+    const { pixelsImported, transparentSkipped } = pasteImage(frame, png, mode);
     const sizeMismatch = imgWidth !== projectWidth || imgHeight !== projectHeight;
     this.scheduleSave(projectId);
     return {
@@ -3150,10 +3141,10 @@ export class PiskelServer {
       { capabilities: { tools: {} } }
     );
     srv.setRequestHandler(ListToolsRequestSchema, async () => {
-      return { tools: this.getTools() };
+      return { tools: this.getTools(false) };
     });
     srv.setRequestHandler(CallToolRequestSchema, async (request) => {
-      return this.handleToolCall(request.params.name, request.params.arguments ?? {});
+      return this.handleToolCall(request.params.name, request.params.arguments ?? {}, false);
     });
     return srv;
   }

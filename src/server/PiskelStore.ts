@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Piskel, PiskelData } from '../core/Piskel.js';
@@ -40,7 +41,7 @@ export function loadAllProjects(dataDir: string): Map<string, Piskel> {
 export function saveProject(dataDir: string, projectId: string, piskel: Piskel): void {
   ensureDataDir(dataDir);
   const filePath = path.join(dataDir, PROJECTS_DIR, `${sanitizeId(projectId)}.json`);
-  fs.writeFileSync(filePath, JSON.stringify(piskel.toJSON()), 'utf-8');
+  writeAtomic(filePath, JSON.stringify(piskel.toJSON()));
 }
 
 export function deleteProjectFile(dataDir: string, projectId: string): void {
@@ -76,9 +77,21 @@ export function savePalettesToDisk(dataDir: string, palettes: Map<string, Palett
   for (const [id, palette] of palettes) {
     data[id] = { name: palette.getName(), colors: palette.getColors() };
   }
-  fs.writeFileSync(filePath, JSON.stringify(data), 'utf-8');
+  writeAtomic(filePath, JSON.stringify(data));
 }
 
 function sanitizeId(id: string): string {
   return id.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+// Rename on the same filesystem: readers see either the previous or the full new file.
+export function writeAtomic(filePath: string, data: string | Buffer): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmp = `${filePath}.${randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(tmp, data, { flag: 'wx' });
+    fs.renameSync(tmp, filePath);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
 }

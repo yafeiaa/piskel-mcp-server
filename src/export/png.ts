@@ -9,7 +9,9 @@
  * Modifications: Converted to TypeScript, adapted for server-side usage.
  */
 
+import { PNG } from 'pngjs';
 import { Frame } from '../core/Frame.js';
+import { BlendMode } from '../core/Layer.js';
 import { Piskel } from '../core/Piskel.js';
 import { intToRGBA, blendColors } from '../core/color.js';
 
@@ -20,7 +22,7 @@ export function frameToRGBA(frame: Frame): Uint8ClampedArray {
   const width = frame.width;
   const height = frame.height;
   const data = new Uint8ClampedArray(width * height * 4);
-  const pixels = frame.getPixels();
+  const pixels = frame.getPixelsRef();
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -47,13 +49,30 @@ export function frameToRGBA(frame: Frame): Uint8ClampedArray {
   return data;
 }
 
+// Blend the overlapping part in straight RGB, then apply source-over alpha.
+function composite(fg: number, bg: number, mode: BlendMode): number {
+  if (mode === 'normal') return blendColors(fg, bg);
+  const coverage = (bg >>> 24) / 255;
+  let result = fg & 0xff000000;
+  for (const shift of [0, 8, 16]) {
+    const s = (fg >>> shift) & 255;
+    const b = (bg >>> shift) & 255;
+    const value = mode === 'multiply' ? s * b / 255
+      : mode === 'screen' ? 255 - (255 - s) * (255 - b) / 255
+      : b < 128 ? 2 * s * b / 255 : 255 - 2 * (255 - s) * (255 - b) / 255;
+    result |= Math.round(s + coverage * (value - s)) << shift;
+  }
+  return blendColors(result >>> 0, bg);
+}
+
 /**
  * Merge multiple layers into a single frame.
  * Respects layer visibility and opacity settings.
  */
 export function mergeLayersAtFrame(
   piskel: Piskel,
-  frameIndex: number
+  frameIndex: number,
+  showLayers?: ReadonlySet<number>
 ): Frame {
   const width = piskel.getWidth();
   const height = piskel.getHeight();
@@ -67,7 +86,7 @@ export function mergeLayersAtFrame(
     }
 
     // Skip invisible layers
-    if (!layer.isVisible()) {
+    if (showLayers ? !showLayers.has(i) : !layer.isVisible()) {
       continue;
     }
 
@@ -77,8 +96,8 @@ export function mergeLayersAtFrame(
     }
 
     const layerOpacity = layer.getOpacity();
-    const pixels = frame.getPixels();
-    const mergedPixels = merged.getPixels();
+    const pixels = frame.getPixelsRef();
+    const mergedPixels = merged.getPixelsRef();
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -106,7 +125,7 @@ export function mergeLayersAtFrame(
         if (bgColor === 0) {
           merged.setPixel(x, y, color);
         } else {
-          merged.setPixel(x, y, blendColors(color, bgColor));
+          merged.setPixel(x, y, composite(color, bgColor, layer.blendMode));
         }
       }
     }
@@ -169,228 +188,15 @@ export function createSpriteSheet(
 
 /**
  * Encode RGBA data to PNG format.
- * Uses a simple PNG encoder implementation.
  */
 export function encodePNG(
   width: number,
   height: number,
   data: Uint8ClampedArray
 ): Uint8Array {
-  // PNG signature
-  const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-
-  // Create IHDR chunk
-  const ihdr = createIHDRChunk(width, height);
-
-  // Create IDAT chunk
-  const idat = createIDATChunk(width, height, data);
-
-  // Create IEND chunk
-  const iend = createIENDChunk();
-
-  // Combine all chunks
-  const totalLength = signature.length + ihdr.length + idat.length + iend.length;
-  const png = new Uint8Array(totalLength);
-  let offset = 0;
-
-  png.set(signature, offset);
-  offset += signature.length;
-
-  png.set(ihdr, offset);
-  offset += ihdr.length;
-
-  png.set(idat, offset);
-  offset += idat.length;
-
-  png.set(iend, offset);
-
-  return png;
-}
-
-/**
- * Create PNG IHDR chunk.
- */
-function createIHDRChunk(width: number, height: number): Uint8Array {
-  const data = new Uint8Array(13);
-  const view = new DataView(data.buffer);
-
-  // Width
-  view.setUint32(0, width, false);
-  // Height
-  view.setUint32(4, height, false);
-  // Bit depth (8)
-  data[8] = 8;
-  // Color type (6 = RGBA)
-  data[9] = 6;
-  // Compression method (0)
-  data[10] = 0;
-  // Filter method (0)
-  data[11] = 0;
-  // Interlace method (0)
-  data[12] = 0;
-
-  return wrapChunk('IHDR', data);
-}
-
-/**
- * Create PNG IDAT chunk with RGBA data.
- */
-function createIDATChunk(
-  width: number,
-  height: number,
-  rgba: Uint8ClampedArray
-): Uint8Array {
-  // Add filter byte (0 = None) to each row
-  const rawData = new Uint8Array(height * (1 + width * 4));
-
-  for (let y = 0; y < height; y++) {
-    const rowOffset = y * (1 + width * 4);
-    rawData[rowOffset] = 0; // Filter type: None
-
-    for (let x = 0; x < width; x++) {
-      const srcIndex = (y * width + x) * 4;
-      const dstIndex = rowOffset + 1 + x * 4;
-
-      rawData[dstIndex] = rgba[srcIndex];
-      rawData[dstIndex + 1] = rgba[srcIndex + 1];
-      rawData[dstIndex + 2] = rgba[srcIndex + 2];
-      rawData[dstIndex + 3] = rgba[srcIndex + 3];
-    }
-  }
-
-  // Compress with deflate
-  const compressed = deflate(rawData);
-
-  return wrapChunk('IDAT', compressed);
-}
-
-/**
- * Create PNG IEND chunk.
- */
-function createIENDChunk(): Uint8Array {
-  return wrapChunk('IEND', new Uint8Array(0));
-}
-
-/**
- * Wrap data in a PNG chunk with type and CRC.
- */
-function wrapChunk(type: string, data: Uint8Array): Uint8Array {
-  const chunk = new Uint8Array(4 + 4 + data.length + 4);
-  const view = new DataView(chunk.buffer);
-
-  // Length
-  view.setUint32(0, data.length, false);
-
-  // Type
-  for (let i = 0; i < 4; i++) {
-    chunk[4 + i] = type.charCodeAt(i);
-  }
-
-  // Data
-  chunk.set(data, 8);
-
-  // CRC
-  const crcData = new Uint8Array(4 + data.length);
-  for (let i = 0; i < 4; i++) {
-    crcData[i] = type.charCodeAt(i);
-  }
-  crcData.set(data, 4);
-
-  const crc = crc32(crcData);
-  view.setUint32(8 + data.length, crc, false);
-
-  return chunk;
-}
-
-/**
- * Simple CRC32 implementation for PNG.
- */
-function crc32(data: Uint8Array): number {
-  let crc = 0xffffffff;
-
-  for (let i = 0; i < data.length; i++) {
-    crc ^= data[i];
-    for (let j = 0; j < 8; j++) {
-      if (crc & 1) {
-        crc = (crc >>> 1) ^ 0xedb88320;
-      } else {
-        crc >>>= 1;
-      }
-    }
-  }
-
-  return crc ^ 0xffffffff;
-}
-
-/**
- * Simple deflate implementation (no compression, just valid format).
- * For production use, consider using zlib or pako.
- */
-function deflate(data: Uint8Array): Uint8Array {
-  // For small pixel art, we use uncompressed blocks
-  // This is a valid but uncompressed deflate stream
-
-  const blocks: Uint8Array[] = [];
-  const maxBlockSize = 65535;
-  let offset = 0;
-
-  while (offset < data.length) {
-    const remaining = data.length - offset;
-    const blockSize = Math.min(remaining, maxBlockSize);
-    const isLast = offset + blockSize >= data.length;
-
-    // Block header
-    const header = new Uint8Array(5);
-    header[0] = isLast ? 0x01 : 0x00; // BFINAL + BTYPE (no compression)
-    header[1] = blockSize & 0xff;
-    header[2] = (blockSize >> 8) & 0xff;
-    header[3] = ~blockSize & 0xff;
-    header[4] = (~blockSize >> 8) & 0xff;
-
-    blocks.push(header);
-    blocks.push(data.slice(offset, offset + blockSize));
-
-    offset += blockSize;
-  }
-
-  // Add zlib header and checksum
-  const zlibHeader = new Uint8Array([0x78, 0x01]); // CMF, FLG (no compression)
-
-  // Calculate Adler-32 checksum
-  let s1 = 1;
-  let s2 = 0;
-  for (let i = 0; i < data.length; i++) {
-    s1 = (s1 + data[i]) % 65521;
-    s2 = (s2 + s1) % 65521;
-  }
-  const adler32 = ((s2 << 16) | s1) >>> 0;
-
-  const checksum = new Uint8Array(4);
-  checksum[0] = (adler32 >> 24) & 0xff;
-  checksum[1] = (adler32 >> 16) & 0xff;
-  checksum[2] = (adler32 >> 8) & 0xff;
-  checksum[3] = adler32 & 0xff;
-
-  // Combine all parts
-  let totalLength = zlibHeader.length + checksum.length;
-  for (const block of blocks) {
-    totalLength += block.length;
-  }
-
-  const result = new Uint8Array(totalLength);
-  let resultOffset = 0;
-
-  result.set(zlibHeader, resultOffset);
-  resultOffset += zlibHeader.length;
-
-  for (const block of blocks) {
-    result.set(block, resultOffset);
-    resultOffset += block.length;
-  }
-
-  result.set(checksum, resultOffset);
-
-  return result;
+  const image = new PNG({ width, height });
+  image.data = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  return PNG.sync.write(image);
 }
 
 /**
