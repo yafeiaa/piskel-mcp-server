@@ -3,28 +3,45 @@
 [![CI](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/yafeiaa/piskel-mcp-server/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](../LICENSE)
 
-MCP Server for Piskel pixel art editor. Enables AI assistants to create and manipulate pixel art through the Model Context Protocol.
+[简体中文](../README.md) · [Website](https://yafeiaa.github.io/piskel-mcp-server/) · [Game Asset Pack](#production-game-asset-pack-twilight-snow-palace) · [Quick Start](#quick-start) · [Programmable Pipeline](#programmable-pipeline) · [MCP Tools](#mcp-tools)
+
+**Let AI build production-grade pixel art with code—from palette-locked, engine-ready 2D game asset packs to 14-layer editable cities—with zero text-to-image diffusion models.**
 
 ![Winter in Luoyang at sunset](./examples/luoyang.png)
 
-A coding model designed the scene, computed the pixels in Python, and sent them to the server in batches using `draw_pixels`. No text-to-image model was used. As models get better at planning a composition, writing reusable drawing routines and revising a preview, the same MCP tools can produce increasingly detailed assets.
+*Winter in Luoyang at Sunset* · 960 × 540 · 14 Layers · [Full Image](./examples/luoyang.png) · [Download `.piskel` Project](./examples/luoyang.piskel)
 
-[Open the 14-layer Piskel project](./examples/luoyang.piskel) · [See the drawing stages](../README.md#一座城是怎么画出来的)
+Every pixel is computed deterministically and assembled into editable layers via the Model Context Protocol. Hide the foreground pine & lantern layer in Piskel and the palace gates, pedestrians, and snow remain intact underneath.
 
-<img src="./examples/rabbit-lantern.gif" width="144" alt="Animated rabbit lantern"> <img src="./examples/rabbit-jade.png" width="144" alt="Jade variant"> <img src="./examples/rabbit-iris.png" width="144" alt="Iris variant">
+## Production Game Asset Pack: Twilight Snow Palace
 
-After building, run `node docs/examples/rabbit-lantern.mjs` from the repository root. The [example](./examples/rabbit-lantern.mjs) starts the local MCP server and writes an eight-frame GIF, transparent sprite sheets and three colorways to `output/rabbit-lantern/`. No API key required.
+![Twilight Snow Palace live 16:9 gameplay animation](./examples/twilight-palace/gameplay.gif)
 
-## Features
+**Twilight Snow Palace (暮雪金殿)** proves Piskel MCP Server as a deterministic production asset pipeline. All 12 assets share a strictly locked **64-color hue-shifted palette**, pass `validate_asset` with **0 unexpected colors**, and export tagged engine atlases, deduplicated tilemaps, automated biome recolors, and `.piskel` / `.aseprite` handoff files.
 
-- Create and manage pixel art projects
-- Draw pixels, lines, rectangles, circles
-- Flood fill tool
-- Layer management
-- Export to PNG, GIF, and sprite sheets
-- Animation frame support
+<p>
+  <img src="./examples/twilight-palace/gameplay.png" width="49%" alt="Golden-Hour Sunset Gameplay Scene">
+  <img src="./examples/twilight-palace/moonlit-night.png" width="49%" alt="Automated Moonlit Silver Night Variant via generate_variants">
+</p>
 
-## Examples
+Above: the same scene automatically transformed from Golden-Hour Sunset to **Moonlit Silver Night** via a single `generate_variants` call (**30,404 pixels swapped, 0 unmatched colors**). Below: the complete 64-color Studio Asset Bible:
+
+![Twilight Snow Palace 64-Color Studio Asset Bible](./examples/twilight-palace/asset-bible.png)
+
+Reproduce the entire pack locally after building—no AI client or API key required:
+
+```bash
+node docs/examples/twilight-palace/render.mjs
+```
+
+- **Included assets**: `64×64 × 12f` Heroine (`idle`/`run`/`slash`), `80×80 × 12f` Armored Bronze Sentinel (`idle`/`march`/`cleave`), `32×32` modular snow-marble & crimson-brick level (`export_tilemap` auto-deduplicated to 10 unique tiles), 3 × 6f animated props (palace lantern, brazier, treasure chest), grand glazed-roof hall, snow-laden pine, and ornate lacquer HUD.
+- **Links**: [Pack README](./examples/twilight-palace/README.md) · [1080p Preview Video](./examples/twilight-palace/preview.mp4) · [QA Report JSON](./examples/twilight-palace/qa-report.json) · [Heroine Atlas](./examples/twilight-palace/heroine-atlas.png) · [Sentinel Atlas](./examples/twilight-palace/sentinel-atlas.png) · [Tilemap Atlas](./examples/twilight-palace/palace-tilemap.png)
+
+## More High-Craft Showcases
+
+![Temple of Heaven at Dawn](./examples/tiantan.png)
+
+*Temple of Heaven at Dawn* · 768 × 432 · 13 Layers · Axial triple-eave circular roofs and wet-stone morning reflections.
 
 ![Midnight express crossing a moonlit lake](./examples/loops/train.gif)
 
@@ -35,22 +52,19 @@ After building, run `node docs/examples/rabbit-lantern.mjs` from the repository 
   <img src="./examples/loops/coin.gif" alt="Rotating coin">
 </p>
 
-After building, run `node docs/examples/loops/render.mjs` for all five loops, or append names such as `train fox` to select a subset. The [renderer](./examples/loops/render.mjs) duplicates the scenery before animating the train between two static layers. For the fox it mirrors each frame **before** packing the left-facing sheet, keeping the frame order intact.
+Run `node docs/examples/loops/render.mjs` to generate the 48-frame 3-layer *Midnight Express* and all four animated game sprites with frame-order-preserving mirroring. See [loops/README.md](./examples/loops/README.md).
 
-[Sprite sheets and frame sizes](./examples/loops/README.md) · [Scene code](./examples/loops/train.mjs) · [Sprite code](./examples/loops/sprites.mjs)
+<p>
+  <img src="./examples/rabbit-lantern.gif" width="156" alt="Animated rabbit lantern">
+  <img src="./examples/rabbit-jade.png" width="156" alt="Jade variant">
+  <img src="./examples/rabbit-iris.png" width="156" alt="Iris variant">
+</p>
 
-Gallery of pixel art created with Piskel MCP Server:
+Run `node docs/examples/rabbit-lantern.mjs` to render an 8-frame swaying lantern GIF, transparent sprite sheet, and three colorway variants via `generate_variants`.
 
-| Sprite | Animated GIF | Sprite Sheet |
-|--------|-------------|-------------|
-| ![Heart Icon](./examples/heart_icon.gif) | ![Heart Animation](./examples/heart_icon_spritesheet.png) | - |
-| ![Sword Item](./examples/sword_item.png) | ![Sword Animation](./examples/sword_item.gif) | - |
-| ![Treasure Chest](./examples/treasure_chest.gif) | ![Treasure Sheet](./examples/treasure_chest_sheet.png) | - |
-| ![Pixel Tree](./examples/pixel_tree.png) | - | - |
-| ![Bird Fly](./examples/bird_fly.gif) | - | - |
-| ![Explosion](./examples/explosion_effect.gif) | ![Explosion Sheet](./examples/explosion_effect_sheet.png) | - |
+## Quick Start
 
-## Installation
+### 1. Install & Build
 
 ```bash
 git clone https://github.com/yafeiaa/piskel-mcp-server.git
@@ -59,17 +73,9 @@ npm install
 npm run build
 ```
 
-## Quick Start
+### 2. Connect to Your AI Agent
 
-### 1. Build
-
-```bash
-npm run build
-```
-
-### 2. Connect to Agent
-
-The server uses stdio transport. Add the following configuration to your Agent settings:
+Add the stdio server config to your MCP-compatible client (using the absolute path to `dist/index.js`):
 
 ```json
 {
@@ -82,87 +88,32 @@ The server uses stdio transport. Add the following configuration to your Agent s
 }
 ```
 
-Replace `/path/to/piskel-mcp-server/` with your actual clone path.
+### 3. Prompt with Layered Production Workflows
 
-### 3. Start Creating!
+> Build a 160×90 snowy lantern street in Piskel MCP with four named layers (mountains, shops, lantern glow, snowfall). Lock it to a 32-color palette, verify with `validate_asset`, and export a 4× PNG preview.
 
-Once connected, you can create pixel art using natural language:
-
-```
-"Create a 32x32 sprite of a red heart"
-"Draw a blue circle in the center"
-"Fill the left half with green"
-"Export as animated GIF"
-```
+> Keep the background layers untouched. Animate the snowfall across 8 seamless frames, export a preview GIF, and pack a tagged sprite atlas with JSON metadata.
 
 ## Programmable Pipeline
 
-Conversational tools suit small edits. Larger pictures are better produced by a script that sends everything in one call. Each call is atomic: if it fails, the project is left as it was.
+Conversational tools suit targeted tweaks. Larger scenes and full game asset packs are driven by scripts that submit layered work atomically:
 
-- `execute_batch` applies up to 4096 ordered drawing commands. If command 7 fails, none is applied and the error names it: `commands[7] (draw_line): ...`.
-- `import_scene` creates a layered project from one JSON manifest of canvas size, layer PNGs and per-frame images.
-- `preview_project`, `preview_region` and `preview_animation` return a PNG or GIF inline without writing files.
-- `save_snapshot`, `restore_snapshot` and `list_snapshots` keep named checkpoints of the whole project.
-- `export_piskel`, `import_piskel`, `export_aseprite` and `import_aseprite` exchange layered files with the Piskel editor and Aseprite. `export_atlas` and `export_tilemap` write game-ready sheets with JSON sidecars.
+- **`execute_batch`**: Applies up to 4,096 ordered drawing commands atomically with exact failure indices.
+- **`import_scene`**: Creates a multi-layer, multi-frame project from a single JSON manifest.
+- **`validate_asset` & `diff_frames`**: Enforces exact dimensions, frame counts, and explicit palette compliance (`unexpectedColors = 0`).
+- **`preview_project` / `preview_region` / `preview_animation`**: Returns inline PNG or GIF previews without writing temporary files.
+- **Engine & Editor Exports**: `export_atlas` (JSON sidecar with tags/durations/pivots), `export_tilemap` (automatic tile deduplication), `generate_variants` (deterministic recoloring), and lossless `.piskel` / `.aseprite` interchange.
 
-Node scripts can use `Canvas`, `Scene` and `PixelArtClient` from `dist/sdk/index.js` to compute pixels, assemble layers and call the server. After building, run `node docs/examples/sdk-scene.mjs` to generate a six-frame sunset animation, its atlas and a Piskel project in `output/sdk-scene/`.
-
-The agent workflow is in [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md); copy that folder into `.claude/skills/` or `~/.claude/skills/` to use it. See [pipeline.md](./pipeline.md), [primitives.md](./primitives.md), [animation.md](./animation.md) and [interchange.md](./interchange.md) for the details.
+Node scripts can import `Canvas`, `Scene`, and `PixelArtClient` from `dist/sdk/index.js`. The agent workflow skill lives in [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md). See [pipeline.md](./pipeline.md), [primitives.md](./primitives.md), [animation.md](./animation.md), and [interchange.md](./interchange.md).
 
 ## MCP Tools
 
-### Programmable Pipeline
-- `import_scene` - Create a layered project from a manifest
-- `execute_batch` - Apply ordered drawing commands atomically
-- `replace_layer` - Replace one layer frame from a PNG
-- `preview_project`, `preview_region`, `preview_animation` - Inline previews
-- `save_snapshot`, `restore_snapshot`, `list_snapshots` - Named checkpoints
-- `draw_ascii`, `stamp_sprite`, `draw_pattern`, `mirror_region`, `draw_polygon`, `draw_bezier`, `draw_gradient`, `palette_quantize`, `dither`, `apply_mask` - Drawing primitives
-- `export_piskel`, `import_piskel`, `export_aseprite`, `import_aseprite` - Layered file interchange
-- `export_atlas`, `export_tilemap`, `preview_onion_skin`, `diff_frames`, `validate_asset` - Game exports and checks
+- **Programmable Pipeline & QA**: `import_scene`, `execute_batch`, `replace_layer`, `preview_project`, `preview_region`, `preview_animation`, `save_snapshot`, `restore_snapshot`, `list_snapshots`, `validate_asset`, `diff_frames`, `preview_onion_skin`
+- **Drawing Primitives**: `draw_pixel`, `draw_pixels`, `draw_line`, `draw_rectangle`, `draw_circle`, `fill_area`, `draw_ascii`, `stamp_sprite`, `draw_pattern`, `mirror_region`, `draw_polygon`, `draw_bezier`, `draw_gradient`, `palette_quantize`, `dither`, `apply_mask`, `erase_pixel`, `clear_frame`
+- **Project, Layers & Frames**: `create_project`, `list_projects`, `get_project_info`, `delete_project`, `import_png`, `resize_canvas`, `add_layer`, `remove_layer`, `rename_layer`, `merge_layers`, `set_layer_opacity`, `set_layer_visibility`, `set_layer_blend_mode`, `add_frame`, `duplicate_frame`, `remove_frame`, `move_frame`, `swap_frames`, `set_fps`
+- **Color, Palette & Transform**: `create_palette`, `get_palette`, `list_palettes`, `add_palette_color`, `remove_palette_color`, `get_used_colors`, `replace_color`, `swap_colors`, `hue_shift_recolor`, `generate_variants`, `flip_horizontal`, `flip_vertical`, `rotate`, `shift_frame`, `copy_region`
+- **Engine & Interchange Export**: `export_png`, `export_gif`, `export_sprite_sheet`, `export_atlas`, `export_tilemap`, `export_piskel`, `import_piskel`, `export_aseprite`, `import_aseprite`
 
-### Project Management
-- `create_project` - Create a new pixel art project
-- `list_projects` - List all projects
-- `get_project_info` - Get project details
-- `delete_project` - Delete a project
+## Contributing & License
 
-### Layer Management
-- `add_layer` - Add a new layer
-- `remove_layer` - Remove a layer
-
-### Frame Management
-- `add_frame` - Add a new frame
-- `remove_frame` - Remove a frame
-- `duplicate_frame` - Duplicate a frame
-
-### Drawing Tools
-- `draw_pixel` - Draw a single pixel
-- `draw_pixels` - Draw multiple pixels
-- `draw_line` - Draw a line
-- `draw_rectangle` - Draw a rectangle
-- `draw_circle` - Draw a circle
-- `fill_area` - Flood fill
-- `erase_pixel` - Erase pixels
-- `clear_frame` - Clear a frame
-
-### Data Reading
-- `get_pixel` - Get pixel color
-- `get_frame_data` - Get frame pixel data
-
-### Export
-- `export_png` - Export as PNG
-- `export_gif` - Export as GIF
-- `export_sprite_sheet` - Export as sprite sheet
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING_en.md) for development setup and pull request guidelines.
-
-## License
-
-Apache-2.0
-
-## Acknowledgments
-
-Based on [Piskel](https://github.com/piskelapp/piskel) by Julian Descottes.
+See [CONTRIBUTING_en.md](./CONTRIBUTING_en.md). Based on [Piskel](https://github.com/piskelapp/piskel) by Julian Descottes. Licensed under [Apache-2.0](../LICENSE).

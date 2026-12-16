@@ -1,0 +1,145 @@
+{
+  "width": 272,
+  "height": 204,
+  "columns": 4,
+  "rows": 3,
+  "padding": 2,
+  "fps": 9,
+  "durations": [
+    140,
+    140,
+    140,
+    140,
+    100,
+    100,
+    100,
+    100,
+    95,
+    130,
+    110,
+    120
+  ],
+  "pivot": {
+    "x": 0.48,
+    "y": 0.94
+  },
+  "tags": [
+    {
+      "name": "idle",
+      "from": 0,
+      "to": 3,
+      "direction": "forward"
+    },
+    {
+      "name": "run",
+      "from": 4,
+      "to": 7,
+      "direction": "forward"
+    },
+    {
+      "name": "slash",
+      "from": 8,
+      "to": 11,
+      "direction": "forward"
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "x": 2,
+      "y": 2,
+      "w": 64,
+      "h": 64,
+      "durationMs": 140
+    },
+    {
+      "index": 1,
+      "x": 70,
+      "y": 2,
+      "w": 64,
+      "h": 64,
+      "durationMs": 140
+    },
+    {
+      "index": 2,
+      "x": 138,
+      "y": 2,
+      "w": 64,
+      "h": 64,
+      "durationMs": 140
+    },
+    {
+      "index": 3,
+      "x": 206,
+      "y": 2,
+      "w": 64,
+      "h": 64,
+      "durationMs": 140
+    },
+    {
+      "index": 4,
+      "x": 2,
+      "y": 70,
+      "w": 64,
+      "h": 64,
+      "durationMs": 100
+    },
+    {
+      "index": 5,
+      "x": 70,
+      "y": 70,
+      "w": 64,
+      "h": 64,
+      "durationMs": 100
+    },
+    {
+      "index": 6,
+      "x": 138,
+      "y": 70,
+      "w": 64,
+      "h": 64,
+      "durationMs": 100
+    },
+    {
+      "index": 7,
+      "x": 206,
+      "y": 70,
+      "w": 64,
+      "h": 64,
+      "durationMs": 100
+    },
+    {
+      "index": 8,
+      "x": 2,
+      "y": 138,
+      "w": 64,
+      "h": 64,
+      "durationMs": 95
+    },
+    {
+      "index": 9,
+      "x": 70,
+      "y": 138,
+      "w": 64,
+      "h": 64,
+      "durationMs": 130
+    },
+    {
+      "index": 10,
+      "x": 138,
+      "y": 138,
+      "w": 64,
+      "h": 64,
+      "durationMs": 110
+    },
+    {
+      "index": 11,
+      "x": 206,
+      "y": 138,
+      "w": 64,
+      "h": 64,
+      "durationMs": 120
+    }
+  ],
+  "image": "heroine_atlas.png"
+}
