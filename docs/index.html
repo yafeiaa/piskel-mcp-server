@@ -1,628 +1,518 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Piskel MCP Server - Pixel Art Editor for AI</title>
-  <meta name="description" content="MCP Server for Piskel pixel art editor. Enables AI assistants to create and manipulate pixel art through the Model Context Protocol.">
+  <title>Piskel MCP Server — Production Pixel Art Pipeline for AI</title>
+  <meta name="description" content="Programmable MCP server for deterministic, palette-locked, production-grade pixel art, sprite atlases, tilemaps, and layered .piskel / .aseprite workflows.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='20' height='20' fill='%23ff6b6b'/><rect x='40' y='10' width='20' height='20' fill='%2351cf66'/><rect x='70' y='10' width='20' height='20' fill='%23339af0'/><rect x='10' y='40' width='20' height='20' fill='%23fcc419'/><rect x='40' y='40' width='20' height='20' fill='%23cc5de8'/><rect x='70' y='40' width='20' height='20' fill='%23ff6b6b'/><rect x='10' y='70' width='20' height='20' fill='%23339af0'/><rect x='40' y='70' width='20' height='20' fill='%23fcc419'/><rect x='70' y='70' width='20' height='20' fill='%2351cf66'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23121024'/><rect x='4' y='4' width='7' height='7' fill='%23f7c152'/><rect x='13' y='4' width='7' height='7' fill='%23d44c3d'/><rect x='22' y='4' width='6' height='7' fill='%2373c7b8'/><rect x='4' y='13' width='7' height='7' fill='%23d44c3d'/><rect x='13' y='13' width='7' height='7' fill='%23ffe187'/><rect x='22' y='13' width='6' height='7' fill='%2343948d'/><rect x='4' y='22' width='7' height='6' fill='%2373c7b8'/><rect x='13' y='22' width='7' height='6' fill='%23f7c152'/><rect x='22' y='22' width='6' height='6' fill='%23d44c3d'/></svg>">
 </head>
 <body>
   <header class="header">
     <nav class="nav">
-      <div class="nav-brand">
-        <svg class="nav-logo" viewBox="0 0 32 32" fill="none">
-          <rect x="2" y="2" width="8" height="8" fill="#ff6b6b"/>
-          <rect x="12" y="2" width="8" height="8" fill="#51cf66"/>
-          <rect x="22" y="2" width="8" height="8" fill="#339af0"/>
-          <rect x="2" y="12" width="8" height="8" fill="#fcc419"/>
-          <rect x="12" y="12" width="8" height="8" fill="#cc5de8"/>
-          <rect x="22" y="12" width="8" height="8" fill="#ff6b6b"/>
-          <rect x="2" y="22" width="8" height="8" fill="#339af0"/>
-          <rect x="12" y="22" width="8" height="8" fill="#fcc419"/>
-          <rect x="22" y="22" width="8" height="8" fill="#51cf66"/>
+      <a href="#" class="nav-brand">
+        <svg class="nav-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#1d1b3a"/>
+          <rect x="4" y="4" width="7" height="7" fill="#f7c152"/>
+          <rect x="13" y="4" width="7" height="7" fill="#d44c3d"/>
+          <rect x="22" y="4" width="6" height="7" fill="#73c7b8"/>
+          <rect x="4" y="13" width="7" height="7" fill="#d44c3d"/>
+          <rect x="13" y="13" width="7" height="7" fill="#ffe187"/>
+          <rect x="22" y="13" width="6" height="7" fill="#43948d"/>
+          <rect x="4" y="22" width="7" height="6" fill="#73c7b8"/>
+          <rect x="13" y="22" width="7" height="6" fill="#f7c152"/>
+          <rect x="22" y="22" width="6" height="6" fill="#d44c3d"/>
         </svg>
         <span class="nav-title">Piskel MCP</span>
-      </div>
+      </a>
       <div class="nav-links">
-        <a href="#features" class="nav-link" data-i18n="nav_features">Features</a>
-        <a href="#examples" class="nav-link" data-i18n="nav_examples">Examples</a>
-        <a href="#getting-started" class="nav-link" data-i18n="nav_get_started">Get Started</a>
-        <div class="lang-switcher">
-          <button class="lang-btn active" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="zh">中</button>
+        <a href="#flagship" class="nav-link" data-i18n="nav_pack">Asset Pack</a>
+        <a href="#gallery" class="nav-link" data-i18n="nav_gallery">Gallery</a>
+        <a href="#pipeline" class="nav-link" data-i18n="nav_pipeline">Pipeline</a>
+        <a href="#getting-started" class="nav-link" data-i18n="nav_start">Quick Start</a>
+        <a href="#tools" class="nav-link" data-i18n="nav_tools">Tools</a>
+        <div class="lang-switcher" role="group" aria-label="Language switch">
+          <button class="lang-btn active" data-lang="zh">中</button>
+          <button class="lang-btn" data-lang="en">EN</button>
         </div>
-        <a href="https://github.com/yafeiaa/piskel-mcp-server" class="nav-link nav-link-github" target="_blank">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <a href="https://github.com/yafeiaa/piskel-mcp-server" class="nav-link nav-link-github" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
           </svg>
-          <span class="github-text">GitHub</span>
+          <span>GitHub</span>
         </a>
       </div>
     </nav>
   </header>
 
   <main>
+    <!-- ══════════════════ HERO ══════════════════ -->
     <section class="hero">
-      <div class="hero-bg">
+      <div class="hero-backdrop" aria-hidden="true">
         <div class="pixel-grid"></div>
-        <div class="floating-pixels">
-          <div class="pixel pixel-1"></div>
-          <div class="pixel pixel-2"></div>
-          <div class="pixel pixel-3"></div>
-          <div class="pixel pixel-4"></div>
-          <div class="pixel pixel-5"></div>
-        </div>
+        <div class="hero-glow hero-glow-gold"></div>
+        <div class="hero-glow hero-glow-jade"></div>
       </div>
-      <div class="hero-content">
-        <div class="hero-left">
-          <div class="hero-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0l-5.5 9h11z"/>
-              <circle cx="12" cy="17" r="6"/>
-            </svg>
-            <span data-i18n="hero_badge">Powered by MCP Protocol</span>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero_badge">Deterministic MCP Pixel Art Pipeline · Zero Diffusion</span>
           </div>
           <h1 class="hero-title">
-            <span class="hero-title-line" data-i18n="hero_title_line1">Pixel Art</span>
-            <span class="hero-title-line accent" data-i18n="hero_title_line2">for AI</span>
+            <span data-i18n="hero_title_1">Production Pixel Art,</span>
+            <span class="accent-text" data-i18n="hero_title_2">Built by AI &amp; Code.</span>
           </h1>
-          <p class="hero-description" data-i18n="hero_description">Create stunning pixel art with natural language. Piskel MCP Server enables AI assistants to design, animate, and export pixel art through the Model Context Protocol.</p>
+          <p class="hero-desc" data-i18n="hero_desc">
+            Give AI agents programmable layers, animation frames, strict palette QA gates, deduplicated tilemaps, and native .piskel / .aseprite exports. Ship consistent, engine-ready 2D game art with zero style drift.
+          </p>
           <div class="hero-actions">
-            <a href="#getting-started" class="btn btn-primary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="5 3 19 12 5 21 5 3"/>
-              </svg>
-              <span data-i18n="btn_get_started">Get Started</span>
+            <a href="#flagship" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span data-i18n="btn_watch">Watch Showcase</span>
             </a>
-            <a href="#examples" class="btn btn-secondary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                <circle cx="8.5" cy="8.5" r="1.5"/>
-                <polyline points="21 15 16 10 5 21"/>
-              </svg>
-              <span data-i18n="btn_view_examples">View Examples</span>
+            <a href="#getting-started" class="btn btn-secondary">
+              <span data-i18n="btn_start">Quick Start</span>
             </a>
           </div>
-        </div>
-        <div class="hero-preview">
-          <div class="preview-frame">
-            <div class="preview-pixel-grid">
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ffffff;"></div>
-                <div class="preview-pixel" style="background: #ffffff;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ffffff;"></div>
-                <div class="preview-pixel" style="background: #ffffff;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff8787;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
-              <div class="preview-row">
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-                <div class="preview-pixel" style="background: #ff6b6b;"></div>
-              </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <span class="metric-val">12 / 12</span>
+              <span class="metric-lbl" data-i18n="metric_qa">Strict Palette QA</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">0</span>
+              <span class="metric-lbl" data-i18n="metric_drift">Unexpected Colors</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">60+</span>
+              <span class="metric-lbl" data-i18n="metric_tools">MCP Tools &amp; SDK</span>
             </div>
           </div>
-          <div class="preview-info">
-            <span class="preview-label" data-i18n="preview_label">Live Preview</span>
-            <span class="preview-text" data-i18n="preview_text">32×32 Heart Sprite</span>
+        </div>
+
+        <div class="hero-stage">
+          <div class="stage-window">
+            <div class="stage-topbar">
+              <div class="stage-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="stage-tabs" role="tablist">
+                <button class="stage-tab active" data-stage-src="examples/twilight-palace/gameplay.gif" data-i18n="tab_loop">Live Loop</button>
+                <button class="stage-tab" data-stage-src="examples/twilight-palace/gameplay.png" data-i18n="tab_sunset">Sunset HD</button>
+                <button class="stage-tab" data-stage-src="examples/twilight-palace/moonlit-night.png" data-i18n="tab_night">Moonlit Night</button>
+              </div>
+            </div>
+            <div class="stage-viewport">
+              <img id="heroStageImg" src="examples/twilight-palace/gameplay.gif" alt="Twilight Snow Palace live 16:9 pixel art gameplay loop" class="pixel-art stage-img">
+            </div>
+            <div class="stage-statusbar">
+              <span class="status-pill status-pass">validate_asset: PASS</span>
+              <span class="status-meta">480×270 · 64 Colors · 6f Loop</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="features" class="features">
+    <!-- ══════════════════ FLAGSHIP CASE: TWILIGHT SNOW PALACE ══════════════════ -->
+    <section id="flagship" class="section flagship">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title" data-i18n="features_title">Powerful Features</h2>
-          <p class="section-subtitle" data-i18n="features_subtitle">Everything you need to create professional pixel art</p>
+          <span class="section-kicker" data-i18n="flagship_kicker">Flagship Production Proof</span>
+          <h2 class="section-title" data-i18n="flagship_title">Twilight Snow Palace — Complete 2D Game Asset Pack</h2>
+          <p class="section-subtitle" data-i18n="flagship_sub">
+            12 modular assets locked to a single 64-color hue-shifted palette: characters, boss sentinel, 32×32 deduplicated tileset, animated props, palace set-piece, HUD, and automated night biome swap.
+          </p>
         </div>
+
+        <!-- 1080p Showcase Video + Interactive Biome Wipe -->
+        <div class="flagship-media-grid">
+          <div class="media-card">
+            <div class="media-card-header">
+              <span class="media-badge badge-gold" data-i18n="video_badge">1080p Showcase Reel</span>
+              <span class="media-meta">MP4 · H.264 + Ambient Audio</span>
+            </div>
+            <div class="video-shell">
+              <video controls muted loop playsinline preload="metadata" poster="examples/twilight-palace/gameplay.png" class="showcase-video">
+                <source src="examples/twilight-palace/preview.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="media-caption" data-i18n="video_caption">
+              Full 4-act preview: 64-color Asset Bible, live 16:9 combat animation, Sunset → Moonlit Night wipe reveal, and engine sprite sheet breakdown.
+            </p>
+          </div>
+
+          <div class="media-card">
+            <div class="media-card-header">
+              <span class="media-badge badge-jade" data-i18n="compare_badge">Interactive generate_variants Proof</span>
+              <span class="media-meta" data-i18n="compare_meta">30,404 px swapped · 0 unmatched</span>
+            </div>
+            <div class="compare-shell" id="compareShell">
+              <img src="examples/twilight-palace/moonlit-night.png" alt="Moonlit Silver Night variant" class="pixel-art compare-img">
+              <div class="compare-overlay" id="compareOverlay">
+                <img src="examples/twilight-palace/gameplay.png" alt="Golden-Hour Sunset original" class="pixel-art compare-img">
+              </div>
+              <div class="compare-divider" id="compareDivider">
+                <div class="compare-handle">⇄</div>
+              </div>
+              <span class="compare-tag compare-tag-left" data-i18n="tag_sunset">Golden Sunset</span>
+              <span class="compare-tag compare-tag-right" data-i18n="tag_night">Moonlit Night</span>
+              <input type="range" min="0" max="100" value="50" class="compare-range" id="compareRange" aria-label="Compare sunset and moonlit night biome variants">
+            </div>
+            <p class="media-caption" data-i18n="compare_caption">
+              Drag the slider to compare the original Golden-Hour Sunset against the Moonlit Silver Night biome generated automatically in one MCP call—zero manual redraw.
+            </p>
+          </div>
+        </div>
+
+        <!-- Asset Bible + Sprite Atlases & Tilemap Proof -->
+        <div class="proof-grid">
+          <div class="proof-card proof-wide" data-lightbox="examples/twilight-palace/asset-bible.png">
+            <div class="proof-img-wrap">
+              <img src="examples/twilight-palace/asset-bible.png" alt="Twilight Snow Palace 64-color Asset Bible" class="pixel-art proof-img">
+            </div>
+            <div class="proof-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="proof_bible_title">64-Color Studio Asset Bible</h3>
+                <span class="tag tag-pass">64/64 Locked</span>
+              </div>
+              <p data-i18n="proof_bible_desc">Unified top-left sunset lighting, colored sel-out shading, 32×32 tileset, 6f interactive props, character keyframes, HUD kit, and live 16:9 assembly.</p>
+            </div>
+          </div>
+
+          <div class="proof-card" data-lightbox="examples/twilight-palace/heroine-atlas.png">
+            <div class="proof-img-wrap proof-dark">
+              <img src="examples/twilight-palace/heroine-atlas.png" alt="Heroine 12-frame sprite atlas" class="pixel-art proof-sprite">
+            </div>
+            <div class="proof-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="proof_hero_title">Heroine "Ling Shuang"</h3>
+                <span class="tag tag-gold">64×64 · 12f</span>
+              </div>
+              <p data-i18n="proof_hero_desc">Tagged idle / run / slash atlas with JSON durations, pivot metadata, and .aseprite / .piskel handoff.</p>
+            </div>
+          </div>
+
+          <div class="proof-card" data-lightbox="examples/twilight-palace/sentinel-atlas.png">
+            <div class="proof-img-wrap proof-dark">
+              <img src="examples/twilight-palace/sentinel-atlas.png" alt="Armored Bronze Sentinel 12-frame sprite atlas" class="pixel-art proof-sprite">
+            </div>
+            <div class="proof-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="proof_sent_title">Bronze Temple Sentinel</h3>
+                <span class="tag tag-gold">80×80 · 12f</span>
+              </div>
+              <p data-i18n="proof_sent_desc">Ming lamellar armor, horned helm, gilded dragon halberd, and blazing cleave shockwave (idle / march / cleave).</p>
+            </div>
+          </div>
+
+          <div class="proof-card" data-lightbox="examples/twilight-palace/palace-tilemap.png">
+            <div class="proof-img-wrap proof-dark">
+              <img src="examples/twilight-palace/palace-tilemap.png" alt="Deduplicated 32x32 tilemap atlas" class="pixel-art proof-tilemap">
+            </div>
+            <div class="proof-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="proof_tile_title">Auto-Deduplicated Tilemap</h3>
+                <span class="tag tag-jade">120 → 10 Tiles</span>
+              </div>
+              <p data-i18n="proof_tile_desc">export_tilemap packs a 480×256 snow-marble &amp; vermilion level into 10 unique 32×32 tiles + Tiled/Godot JSON.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- One-command local reproduction bar -->
+        <div class="repro-bar">
+          <div class="repro-text">
+            <strong data-i18n="repro_title">Reproduce the entire pack locally in one command</strong>
+            <span data-i18n="repro_sub">No AI client or API key required — runs directly against the local MCP server via Node SDK.</span>
+          </div>
+          <div class="repro-cmd-group">
+            <code class="repro-cmd">node docs/examples/twilight-palace/render.mjs</code>
+            <button class="copy-btn" data-copy="node docs/examples/twilight-palace/render.mjs" data-i18n="btn_copy">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ MASTERPIECE GALLERY ══════════════════ -->
+    <section id="gallery" class="section gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="gallery_kicker">Curated Works</span>
+          <h2 class="section-title" data-i18n="gallery_title">More High-Craft Creations</h2>
+          <p class="section-subtitle" data-i18n="gallery_sub">From 14-layer editable cities to 48-frame parallax loops and automated colorway pipelines—every pixel built with code.</p>
+        </div>
+
+        <!-- Luoyang Hero Case -->
+        <div class="luoyang-feature">
+          <div class="luoyang-main" data-lightbox="examples/luoyang.png">
+            <img src="examples/luoyang.png" alt="Winter in Luoyang at Sunset — 960x540 14-layer pixel art" class="pixel-art luoyang-img">
+          </div>
+          <div class="luoyang-info">
+            <div class="luoyang-head">
+              <div>
+                <span class="media-badge badge-gold">960×540 · 14 Layers</span>
+                <h3 class="luoyang-title" data-i18n="luoyang_title">Winter in Luoyang at Sunset</h3>
+              </div>
+              <a href="examples/luoyang.piskel" download class="btn btn-sm btn-secondary" data-i18n="luoyang_dl">Download .piskel</a>
+            </div>
+            <p class="luoyang-desc" data-i18n="luoyang_desc">
+              Built layer-by-layer from sunset sky and snow ridges to Yingtian Gate, river lanterns, and foreground pines. Open the .piskel file to toggle any layer independently without repainting the city.
+            </p>
+            <div class="luoyang-stages">
+              <figure class="stage-thumb" data-lightbox="examples/luoyang-2.png">
+                <img src="examples/luoyang-2.png" alt="Layer 3: sunset clouds and distant ridges" class="pixel-art">
+                <figcaption data-i18n="luoyang_s1">Layer 3 · Sky &amp; Ridges</figcaption>
+              </figure>
+              <figure class="stage-thumb" data-lightbox="examples/luoyang-5.png">
+                <img src="examples/luoyang-5.png" alt="Layer 6: pagodas and city quarters" class="pixel-art">
+                <figcaption data-i18n="luoyang_s2">Layer 6 · Pagodas &amp; Wards</figcaption>
+              </figure>
+              <figure class="stage-thumb" data-lightbox="examples/luoyang-8.png">
+                <img src="examples/luoyang-8.png" alt="Layer 9: Yingtian Gate and river ferry" class="pixel-art">
+                <figcaption data-i18n="luoyang_s3">Layer 9 · Gate &amp; River</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary High-Craft Grid -->
+        <div class="gallery-grid">
+          <div class="gallery-card" data-lightbox="examples/tiantan.png">
+            <div class="gallery-media">
+              <img src="examples/tiantan.png" alt="Temple of Heaven at Dawn" class="pixel-art">
+            </div>
+            <div class="gallery-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="tiantan_title">Temple of Heaven at Dawn</h3>
+                <span class="tag tag-gold">768×432 · 13 Layers</span>
+              </div>
+              <p data-i18n="tiantan_desc">Radial glazed blue roof tiles, triple-eave circular pavilion, flying cranes, and wet flagstone dawn reflections.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card" data-lightbox="examples/loops/train.gif">
+            <div class="gallery-media">
+              <img src="examples/loops/train.gif" alt="Midnight Express 48-frame loop" class="pixel-art">
+            </div>
+            <div class="gallery-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="train_title">Midnight Express Loop</h3>
+                <span class="tag tag-jade">48f · 3 Layers</span>
+              </div>
+              <p data-i18n="train_desc">Background mountains &amp; foreground pines drawn once; 48 frames update only the train, shooting stars, and lake ripples.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card">
+            <div class="gallery-media gallery-trio">
+              <img src="examples/rabbit-lantern.gif" alt="Vermilion Rabbit Lantern" class="pixel-art trio-item">
+              <img src="examples/rabbit-jade.png" alt="Jade Rabbit Lantern" class="pixel-art trio-item">
+              <img src="examples/rabbit-iris.png" alt="Iris Rabbit Lantern" class="pixel-art trio-item">
+            </div>
+            <div class="gallery-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="rabbit_title">Rabbit Lantern × 3 Colorways</h3>
+                <span class="tag tag-pass">generate_variants</span>
+              </div>
+              <p data-i18n="rabbit_desc">8-frame sinusoidal sway animation with delayed tassel physics; 5 paper colors swapped cleanly into Jade &amp; Iris variants.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card">
+            <div class="gallery-media gallery-quad">
+              <img src="examples/loops/fox.gif" alt="Running Fox" class="pixel-art quad-item">
+              <img src="examples/loops/potion.gif" alt="Bubbling Potion" class="pixel-art quad-item">
+              <img src="examples/loops/portal.gif" alt="Star Portal" class="pixel-art quad-item">
+              <img src="examples/loops/coin.gif" alt="Spinning Coin" class="pixel-art quad-item">
+            </div>
+            <div class="gallery-body">
+              <div class="proof-title-row">
+                <h3 data-i18n="loops_title">Animated Game Sprite Pack</h3>
+                <span class="tag tag-jade">Frame-Safe Mirror</span>
+              </div>
+              <p data-i18n="loops_desc">Runnable loop suite (fox, potion, portal, coin) with transparent sprite sheets and order-preserving horizontal mirroring.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ PROGRAMMABLE PIPELINE FEATURES ══════════════════ -->
+    <section id="pipeline" class="section pipeline">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="pipe_kicker">Engineering-Grade Architecture</span>
+          <h2 class="section-title" data-i18n="pipe_title">Built for Reliable Production Pipelines</h2>
+          <p class="section-subtitle" data-i18n="pipe_sub">Everything an AI coding agent needs to author, validate, iterate, and ship pixel art at scale.</p>
+        </div>
+
         <div class="features-grid">
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                <rect x="7" y="7" width="3" height="3"/>
-                <rect x="14" y="7" width="3" height="3"/>
-                <rect x="7" y="14" width="3" height="3"/>
-                <rect x="14" y="14" width="3" height="3"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_drawing_title">Drawing Tools</h3>
-            <p class="feature-description" data-i18n="feature_drawing_desc">Pixels, lines, rectangles, circles, and flood fill. Complete set of drawing tools for any pixel art project.</p>
+            <div class="feature-icon">⚡</div>
+            <h3 data-i18n="f1_title">Atomic Batch &amp; Scene Import</h3>
+            <p data-i18n="f1_desc">Submit up to 4,096 ordered drawing commands via execute_batch or complete multi-layer frames via import_scene. All-or-nothing execution keeps projects clean.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                <polyline points="2 17 12 22 22 17"/>
-                <polyline points="2 12 12 17 22 12"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_layers_title">Layer Management</h3>
-            <p class="feature-description" data-i18n="feature_layers_desc">Organize your artwork with multiple layers. Add, remove, and reorder layers for complex compositions.</p>
+            <div class="feature-icon">🎯</div>
+            <h3 data-i18n="f2_title">Strict Palette QA Gates</h3>
+            <p data-i18n="f2_desc">validate_asset enforces exact dimensions, frame counts, and explicit color palettes (0 unexpected colors), while diff_frames verifies frame-to-frame motion.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
-                <line x1="7" y1="2" x2="7" y2="22"/>
-                <line x1="17" y1="2" x2="17" y2="22"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <line x1="2" y1="7" x2="22" y2="7"/>
-                <line x1="2" y1="17" x2="22" y2="17"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_animation_title">Animation</h3>
-            <p class="feature-description" data-i18n="feature_animation_desc">Create frame-by-frame animations. Duplicate, add, and remove frames for smooth sprite animations.</p>
+            <div class="feature-icon">🗺️</div>
+            <h3 data-i18n="f3_title">Atlases &amp; Tilemap Deduplication</h3>
+            <p data-i18n="f3_desc">export_atlas outputs tagged sheets with durations &amp; pivots; export_tilemap automatically deduplicates level grids into unique tiles + engine JSON.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_export_title">Export Options</h3>
-            <p class="feature-description" data-i18n="feature_export_desc">Export to PNG, GIF, and sprite sheets. Perfect for game development and web projects.</p>
+            <div class="feature-icon">🎨</div>
+            <h3 data-i18n="f4_title">Deterministic Biome Variants</h3>
+            <p data-i18n="f4_desc">generate_variants and hue_shift_recolor transform entire sprite sheets or scenes into new biomes or time-of-day lighting with zero manual repainting.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_ai_title">AI Integration</h3>
-            <p class="feature-description" data-i18n="feature_ai_desc">Powered by Model Context Protocol. Connect with AI assistants to create art using natural language.</p>
+            <div class="feature-icon">🔄</div>
+            <h3 data-i18n="f5_title">Piskel &amp; Aseprite Interchange</h3>
+            <p data-i18n="f5_desc">Round-trip layered projects with export_piskel, import_piskel, export_aseprite, and import_aseprite so artists can refine AI drafts in native tools.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="16 18 22 12 16 6"/>
-                <polyline points="8 6 2 12 8 18"/>
-              </svg>
-            </div>
-            <h3 class="feature-title" data-i18n="feature_dev_title">Developer Friendly</h3>
-            <p class="feature-description" data-i18n="feature_dev_desc">Simple REST API via MCP. Easy to integrate into your workflow or extend for custom needs.</p>
+            <div class="feature-icon">📦</div>
+            <h3 data-i18n="f6_title">Node SDK &amp; Agent Skill</h3>
+            <p data-i18n="f6_desc">Use Canvas, Scene, and PixelArtClient in Node/TS scripts, or install skills/pixel-art/SKILL.md so coding agents follow production visual QA automatically.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="examples" class="examples">
+    <!-- ══════════════════ QUICK START ══════════════════ -->
+    <section id="getting-started" class="section quickstart">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title" data-i18n="examples_title">Example Creations</h2>
-          <p class="section-subtitle" data-i18n="examples_subtitle">All pixel art below was generated by AI using Piskel MCP Server</p>
+          <span class="section-kicker" data-i18n="qs_kicker">Zero Friction Setup</span>
+          <h2 class="section-title" data-i18n="qs_title">Quick Start</h2>
+          <p class="section-subtitle" data-i18n="qs_sub">Build once, connect your AI client via stdio, or run any showcase script locally.</p>
         </div>
 
-        <!-- ★ J-20 Super Showcase (Primary Case) -->
-        <div class="j20-super-showcase">
-          <div class="j20-super-badge-row">
-            <span class="j20-super-badge">✦ <span data-i18n="j20_super_badge">Featured Case — J-20 Stealth Fighter</span></span>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3 data-i18n="s1_title">Clone &amp; Build</h3>
+            <pre class="code-block"><code>git clone https://github.com/yafeiaa/piskel-mcp-server.git
+cd piskel-mcp-server
+npm install &amp;&amp; npm run build</code></pre>
+            <button class="copy-btn copy-inline" data-copy="git clone https://github.com/yafeiaa/piskel-mcp-server.git && cd piskel-mcp-server && npm install && npm run build" data-i18n="btn_copy">Copy</button>
           </div>
 
-          <!-- Hero GIF — large centered -->
-          <div class="j20-hero-gif">
-            <div class="j20-hero-gif-glow"></div>
-            <div class="j20-hero-gif-frame">
-              <img src="assets/j20_afterburner.gif" alt="J-20 Afterburner Animation" class="j20-hero-gif-img" title="j20_afterburner.gif">
-            </div>
-            <div class="j20-hero-gif-caption">
-              <span class="j20-hero-gif-title" data-i18n="j20_hero_gif_title">Afterburner Animation</span>
-              <span class="j20-hero-gif-meta" data-i18n="j20_afterburner_label">Afterburner — 6 Frames @ 8fps</span>
-            </div>
-          </div>
-
-          <!-- Supporting views: top / side / spritesheet -->
-          <div class="j20-support-grid">
-            <div class="j20-support-card">
-              <div class="j20-support-img-wrapper j20-support-bg-blue">
-                <img src="assets/j20_topview.png" alt="J-20 Top View" class="j20-support-img" title="j20_topview.png">
-              </div>
-              <div class="j20-support-label" data-i18n="j20_topview_label">Top View — 48×48</div>
-            </div>
-            <div class="j20-support-card">
-              <div class="j20-support-img-wrapper j20-support-bg-blue">
-                <img src="assets/j20_sideview.png" alt="J-20 Side View" class="j20-support-img" title="j20_sideview.png">
-              </div>
-              <div class="j20-support-label" data-i18n="j20_sideview_label">Side View — 48×32</div>
-            </div>
-            <div class="j20-support-card">
-              <div class="j20-support-img-wrapper j20-support-bg-dark">
-                <img src="assets/j20_afterburner_sheet.png" alt="J-20 Sprite Sheet" class="j20-support-sheet" title="j20_afterburner_sheet.png">
-              </div>
-              <div class="j20-support-label" data-i18n="j20_sheet_label">Sprite Sheet — 3×2</div>
-            </div>
-          </div>
-
-          <p class="j20-super-description" data-i18n="j20_super_description">J-20 Mighty Dragon stealth fighter — top view, side view, and 6-frame afterburner animation with dynamic flame effects. Every pixel was created by AI through natural language commands.</p>
-        </div>
-
-        <!-- ── Secondary: Game Scene Showcase ── -->
-        <div class="secondary-examples">
-          <div class="secondary-header">
-            <h3 class="secondary-title" data-i18n="more_examples_title">More Examples</h3>
-            <p class="secondary-subtitle" data-i18n="more_examples_subtitle">Game sprites and effects also generated by AI</p>
-          </div>
-
-          <div class="scene-showcase">
-            <div class="scene-label">
-              <span class="scene-badge">✦ AI Generated Scene</span>
-            </div>
-            <div class="game-scene">
-              <div class="scene-sky">
-                <div class="scene-clouds">
-                  <div class="cloud cloud-1"></div>
-                  <div class="cloud cloud-2"></div>
-                  <div class="cloud cloud-3"></div>
-                </div>
-                <img src="assets/bird_fly.gif" alt="Flying Bird" class="scene-bird" title="bird_fly.gif">
-              </div>
-              <div class="scene-ground">
-                <img src="assets/pixel_tree.png" alt="Pixel Tree" class="scene-tree scene-tree-1" title="pixel_tree.png">
-                <img src="assets/pixel_tree.png" alt="Pixel Tree" class="scene-tree scene-tree-2" title="pixel_tree.png">
-                <img src="assets/treasure_chest.gif" alt="Treasure Chest" class="scene-chest" title="treasure_chest.gif">
-                <img src="assets/sword_item.gif" alt="Sword" class="scene-sword" title="sword_item.gif">
-                <img src="assets/heart_icon.gif" alt="Heart" class="scene-heart" title="heart_icon.gif">
-                <img src="assets/explosion_effect.gif" alt="Explosion" class="scene-explosion" title="explosion_effect.gif">
-                <div class="scene-tiles"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="assets-detail">
-            <h3 class="assets-detail-title" data-i18n="assets_detail_title">Sprite Details</h3>
-            <div class="asset-cards">
-
-              <div class="asset-card">
-                <div class="asset-card-preview animated-bg">
-                  <img src="assets/bird_fly.gif" alt="Bird Fly Animation" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">bird_fly.gif</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-anim">Animated</span>
-                    <span class="tag tag-char">Character</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_bird_desc">4-frame flapping animation, 16×16 pixel bird sprite</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview animated-bg">
-                  <img src="assets/treasure_chest.gif" alt="Treasure Chest" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">treasure_chest.gif</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-anim">Animated</span>
-                    <span class="tag tag-item">Item</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_chest_desc">Opening animation treasure chest with golden glow effect</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview animated-bg">
-                  <img src="assets/explosion_effect.gif" alt="Explosion Effect" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">explosion_effect.gif</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-anim">Animated</span>
-                    <span class="tag tag-fx">Effect</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_explosion_desc">Multi-frame explosion VFX with orange and red particles</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview animated-bg">
-                  <img src="assets/heart_icon.gif" alt="Heart Icon" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">heart_icon.gif</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-anim">Animated</span>
-                    <span class="tag tag-ui">UI</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_heart_desc">Pulsing heart icon, perfect for health/life UI elements</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview dark-bg">
-                  <img src="assets/sword_item.gif" alt="Sword Item" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">sword_item.gif</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-anim">Animated</span>
-                    <span class="tag tag-item">Item</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_sword_desc">Gleaming sword with shimmer animation, game weapon sprite</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview dark-bg">
-                  <img src="assets/pixel_tree.png" alt="Pixel Tree" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">pixel_tree.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Static</span>
-                    <span class="tag tag-env">Environment</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_tree_desc">Lush green pixel art tree for platformer backgrounds</div>
-                </div>
-              </div>
-
-              <div class="asset-card wide-card">
-                <div class="asset-card-preview dark-bg sheet-preview">
-                  <img src="assets/explosion_effect_sheet.png" alt="Explosion Sprite Sheet" class="asset-card-sheet">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">explosion_effect_sheet.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Sprite Sheet</span>
-                    <span class="tag tag-fx">Effect</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_sheet_desc">All animation frames exported as a single sprite sheet for game engines</div>
-                </div>
-              </div>
-
-              <div class="asset-card wide-card">
-                <div class="asset-card-preview dark-bg sheet-preview">
-                  <img src="assets/treasure_chest_sheet.png" alt="Treasure Chest Sprite Sheet" class="asset-card-sheet">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">treasure_chest_sheet.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Sprite Sheet</span>
-                    <span class="tag tag-item">Item</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_chest_sheet_desc">Treasure chest frames as sprite sheet, ready for Unity / Phaser / Godot</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview dark-bg">
-                  <img src="assets/british-shorthair.png" alt="British Shorthair Cat" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">british-shorthair.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Static</span>
-                    <span class="tag tag-char">Character</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_cat_desc">Adorable British Shorthair cat pixel art portrait with detailed fur shading</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview dark-bg">
-                  <img src="assets/beer-mug.png" alt="Beer Mug" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">beer-mug.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Static</span>
-                    <span class="tag tag-item">Item</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_beer_desc">Pixel art beer mug with frothy foam and golden amber ale</div>
-                </div>
-              </div>
-
-              <div class="asset-card">
-                <div class="asset-card-preview dark-bg">
-                  <img src="assets/qq-penguin.png" alt="QQ Penguin" class="asset-card-img">
-                </div>
-                <div class="asset-card-info">
-                  <div class="asset-card-name">qq-penguin.png</div>
-                  <div class="asset-card-tags">
-                    <span class="tag tag-static">Static</span>
-                    <span class="tag tag-char">Character</span>
-                  </div>
-                  <div class="asset-card-desc" data-i18n="asset_penguin_desc">Classic QQ penguin mascot pixel art with iconic red scarf</div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="getting-started" class="getting-started">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title" data-i18n="getting_started_title">Quick Start</h2>
-          <p class="section-subtitle" data-i18n="getting_started_subtitle">Get up and running in minutes</p>
-        </div>
-        <div class="steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <div class="step-content">
-              <h3 class="step-title" data-i18n="step1_title">Install</h3>
-              <div class="step-code">
-                <code data-i18n="step1_code1">git clone https://github.com/yafeiaa/piskel-mcp-server.git</code>
-              </div>
-              <div class="step-code">
-                <code data-i18n="step1_code2">cd piskel-mcp-server</code>
-              </div>
-              <div class="step-code">
-                <code data-i18n="step1_code3">npm install</code>
-              </div>
-              <div class="step-code">
-                <code data-i18n="step1_code4">npm run build</code>
-              </div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <div class="step-content">
-              <h3 class="step-title" data-i18n="step2_title">Connect to Agent</h3>
-              <p class="step-description" data-i18n="step2_desc">Add the following config to your Agent settings:</p>
-              <div class="step-code">
-                <pre><code>{
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3 data-i18n="s2_title">Connect Your MCP Client</h3>
+            <pre class="code-block"><code>{
   "mcpServers": {
     "piskel": {
       "command": "node",
-      "args": ["/path/to/piskel-mcp-server/dist/index.js"]
+      "args": ["/abs/path/to/piskel-mcp-server/dist/index.js"]
     }
   }
 }</code></pre>
-              </div>
-              <p class="step-description" data-i18n="step2_note">Replace <code>/path/to/piskel-mcp-server/</code> with your actual clone path.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <div class="step-content">
-              <h3 class="step-title" data-i18n="step3_title">Start Creating!</h3>
-              <p class="step-description" data-i18n="step3_desc">Once connected, create pixel art with natural language:</p>
-              <div class="step-commands">
-                <div class="command-example" data-i18n="command1">"Create a 32x32 sprite of a red heart"</div>
-                <div class="command-example" data-i18n="command2">"Draw a blue circle in the center"</div>
-                <div class="command-example" data-i18n="command3">"Export as animated GIF"</div>
-              </div>
-            </div>
           </div>
 
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3 data-i18n="s3_title">Run a Production Example</h3>
+            <pre class="code-block"><code># Full 64-color game asset pack + QA report
+node docs/examples/twilight-palace/render.mjs
+
+# 3-colorway animated lantern variants
+node docs/examples/rabbit-lantern.mjs</code></pre>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="tools">
+    <!-- ══════════════════ COMPLETE TOOLSET ══════════════════ -->
+    <section id="tools" class="section tools">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title" data-i18n="tools_title">Available Tools</h2>
-          <p class="section-subtitle" data-i18n="tools_subtitle">Complete MCP toolset for pixel art manipulation</p>
+          <span class="section-kicker" data-i18n="tools_kicker">MCP Surface</span>
+          <h2 class="section-title" data-i18n="tools_title">Complete Toolset</h2>
+          <p class="section-subtitle" data-i18n="tools_sub">Everything exposed over MCP tools/list—from low-level pixel brushes to production pipeline automation.</p>
         </div>
+
         <div class="tools-grid">
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_project">Project</h3>
-            <ul class="tool-list">
-              <li><code>create_project</code></li>
-              <li><code>list_projects</code></li>
-              <li><code>get_project_info</code></li>
-              <li><code>delete_project</code></li>
+          <div class="tool-group">
+            <h3 data-i18n="tg_pipeline">Pipeline &amp; QA</h3>
+            <ul>
+              <li><code>import_scene</code></li>
+              <li><code>execute_batch</code></li>
+              <li><code>replace_layer</code></li>
+              <li><code>validate_asset</code></li>
+              <li><code>diff_frames</code></li>
+              <li><code>preview_project</code></li>
+              <li><code>preview_region</code></li>
+              <li><code>preview_animation</code></li>
+              <li><code>preview_onion_skin</code></li>
+              <li><code>save_snapshot</code></li>
+              <li><code>restore_snapshot</code></li>
+              <li><code>list_snapshots</code></li>
             </ul>
           </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_drawing">Drawing</h3>
-            <ul class="tool-list">
+          <div class="tool-group">
+            <h3 data-i18n="tg_export">Game Engine &amp; Interchange</h3>
+            <ul>
+              <li><code>export_atlas</code></li>
+              <li><code>export_tilemap</code></li>
+              <li><code>generate_variants</code></li>
+              <li><code>export_piskel</code></li>
+              <li><code>import_piskel</code></li>
+              <li><code>export_aseprite</code></li>
+              <li><code>import_aseprite</code></li>
+              <li><code>export_png</code></li>
+              <li><code>export_gif</code></li>
+              <li><code>export_sprite_sheet</code></li>
+            </ul>
+          </div>
+          <div class="tool-group">
+            <h3 data-i18n="tg_draw">Drawing Primitives</h3>
+            <ul>
               <li><code>draw_pixel</code></li>
               <li><code>draw_pixels</code></li>
               <li><code>draw_line</code></li>
               <li><code>draw_rectangle</code></li>
               <li><code>draw_circle</code></li>
+              <li><code>draw_polygon</code></li>
+              <li><code>draw_bezier</code></li>
+              <li><code>draw_gradient</code></li>
+              <li><code>draw_ascii</code></li>
+              <li><code>stamp_sprite</code></li>
+              <li><code>draw_pattern</code></li>
               <li><code>fill_area</code></li>
-              <li><code>erase_pixel</code></li>
-              <li><code>clear_frame</code></li>
+              <li><code>dither</code></li>
+              <li><code>palette_quantize</code></li>
+              <li><code>apply_mask</code></li>
+              <li><code>mirror_region</code></li>
             </ul>
           </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_frames">Frames & Layers</h3>
-            <ul class="tool-list">
-              <li><code>add_frame</code></li>
-              <li><code>remove_frame</code></li>
-              <li><code>duplicate_frame</code></li>
-              <li><code>move_frame</code></li>
-              <li><code>swap_frames</code></li>
-              <li><code>add_layer</code></li>
-              <li><code>remove_layer</code></li>
-              <li><code>rename_layer</code></li>
-              <li><code>merge_layers</code></li>
-              <li><code>set_layer_opacity</code></li>
-              <li><code>set_layer_visibility</code></li>
-            </ul>
-          </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_color">Color</h3>
-            <ul class="tool-list">
-              <li><code>get_pixel</code></li>
-              <li><code>get_frame_data</code></li>
-              <li><code>get_used_colors</code></li>
-              <li><code>replace_color</code></li>
-              <li><code>swap_colors</code></li>
-            </ul>
-          </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_transform">Transform</h3>
-            <ul class="tool-list">
-              <li><code>flip_horizontal</code></li>
-              <li><code>flip_vertical</code></li>
-              <li><code>rotate</code></li>
-              <li><code>shift_frame</code></li>
+          <div class="tool-group">
+            <h3 data-i18n="tg_manage">Layers, Frames &amp; Color</h3>
+            <ul>
+              <li><code>create_project</code></li>
+              <li><code>import_png</code></li>
               <li><code>resize_canvas</code></li>
-              <li><code>copy_region</code></li>
-            </ul>
-          </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_palette">Palette</h3>
-            <ul class="tool-list">
-              <li><code>create_palette</code></li>
-              <li><code>get_palette</code></li>
-              <li><code>list_palettes</code></li>
-              <li><code>add_palette_color</code></li>
-              <li><code>remove_palette_color</code></li>
-            </ul>
-          </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_animation">Animation</h3>
-            <ul class="tool-list">
+              <li><code>add_layer</code></li>
+              <li><code>merge_layers</code></li>
+              <li><code>set_layer_blend_mode</code></li>
+              <li><code>add_frame</code></li>
+              <li><code>duplicate_frame</code></li>
               <li><code>set_fps</code></li>
-            </ul>
-          </div>
-          <div class="tool-category">
-            <h3 class="tool-category-title" data-i18n="tool_category_export">Export</h3>
-            <ul class="tool-list">
-              <li><code>export_png</code></li>
-              <li><code>export_gif</code></li>
-              <li><code>export_sprite_sheet</code></li>
+              <li><code>flip_horizontal</code></li>
+              <li><code>rotate</code></li>
+              <li><code>create_palette</code></li>
+              <li><code>replace_color</code></li>
+              <li><code>hue_shift_recolor</code></li>
             </ul>
           </div>
         </div>
@@ -631,50 +521,88 @@
   </main>
 
   <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-brand">
-          <svg class="footer-logo" viewBox="0 0 32 32" fill="none">
-            <rect x="2" y="2" width="8" height="8" fill="#ff6b6b"/>
-            <rect x="12" y="2" width="8" height="8" fill="#51cf66"/>
-            <rect x="22" y="2" width="8" height="8" fill="#339af0"/>
-            <rect x="2" y="12" width="8" height="8" fill="#fcc419"/>
-            <rect x="12" y="12" width="8" height="8" fill="#cc5de8"/>
-            <rect x="22" y="12" width="8" height="8" fill="#ff6b6b"/>
-            <rect x="2" y="22" width="8" height="8" fill="#339af0"/>
-            <rect x="12" y="22" width="8" height="8" fill="#fcc419"/>
-            <rect x="22" y="22" width="8" height="8" fill="#51cf66"/>
-          </svg>
-          <span class="footer-title">Piskel MCP Server</span>
-        </div>
-        <div class="footer-links">
-          <a href="https://github.com/yafeiaa/piskel-mcp-server" target="_blank" data-i18n="footer_github">GitHub</a>
-          <a href="./docs/README_en.md" target="_blank" data-i18n="footer_docs">Documentation</a>
-          <a href="./docs/CONTRIBUTING_en.md" target="_blank" data-i18n="footer_contributing">Contributing</a>
-        </div>
-        <p class="footer-copyright"><span data-i18n="footer_based">Based on</span> <a href="https://github.com/piskelapp/piskel" target="_blank">Piskel</a> <span data-i18n="footer_by">by Julian Descottes</span>. Apache-2.0 License.</p>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">Piskel MCP Server</span>
+        <p class="footer-copy">
+          <span data-i18n="footer_based">Based on</span>
+          <a href="https://github.com/piskelapp/piskel" target="_blank" rel="noopener">Piskel</a>
+          <span data-i18n="footer_by">by Julian Descottes</span> · Apache-2.0 License
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/yafeiaa/piskel-mcp-server" target="_blank" rel="noopener">GitHub</a>
+        <a href="./README_en.md" data-i18n="footer_docs_en">English Docs</a>
+        <a href="./README_zh.md" data-i18n="footer_docs_zh">中文文档</a>
+        <a href="./pipeline.md" data-i18n="footer_pipeline">Pipeline Spec</a>
+        <a href="./CONTRIBUTING_en.md" data-i18n="footer_contrib">Contributing</a>
       </div>
     </div>
   </footer>
 
+  <!-- Crisp Pixel Art Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close preview">×</button>
+    <img id="lightboxImg" src="" alt="Full resolution pixel art preview" class="pixel-art lightbox-img">
+  </div>
+
   <script src="i18n.js"></script>
   <script>
-    document.querySelectorAll('.copy-btn').forEach(btn => {
+    // Hero stage tab switcher
+    const stageImg = document.getElementById('heroStageImg');
+    document.querySelectorAll('.stage-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        const text = btn.dataset.copy;
-        navigator.clipboard.writeText(text);
-        btn.classList.add('copied');
-        setTimeout(() => btn.classList.remove('copied'), 2000);
+        document.querySelectorAll('.stage-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stageImg.src = btn.dataset.stageSrc;
       });
     });
 
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+    // Interactive before/after biome comparison slider
+    const range = document.getElementById('compareRange');
+    const overlay = document.getElementById('compareOverlay');
+    const divider = document.getElementById('compareDivider');
+    if (range && overlay && divider) {
+      const syncCompare = () => {
+        const pct = range.value;
+        overlay.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        divider.style.left = `${pct}%`;
+      };
+      range.addEventListener('input', syncCompare);
+      syncCompare();
+    }
+
+    // Lightbox viewer for crisp pixel art inspection
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const closeLightbox = () => {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    };
+    document.querySelectorAll('[data-lightbox]').forEach(el => {
+      el.addEventListener('click', () => {
+        lightboxImg.src = el.dataset.lightbox;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      });
+    });
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    // Copy to clipboard buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const prev = btn.textContent;
+          btn.textContent = document.documentElement.lang === 'zh' ? '已复制 ✓' : 'Copied ✓';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('copied');
+          }, 1800);
+        } catch {}
       });
     });
   </script>

@@ -1,0 +1,145 @@
+{
+  "width": 336,
+  "height": 252,
+  "columns": 4,
+  "rows": 3,
+  "padding": 2,
+  "fps": 8,
+  "durations": [
+    160,
+    160,
+    160,
+    160,
+    130,
+    130,
+    130,
+    130,
+    130,
+    160,
+    150,
+    130
+  ],
+  "pivot": {
+    "x": 0.55,
+    "y": 0.93
+  },
+  "tags": [
+    {
+      "name": "idle",
+      "from": 0,
+      "to": 3,
+      "direction": "forward"
+    },
+    {
+      "name": "march",
+      "from": 4,
+      "to": 7,
+      "direction": "forward"
+    },
+    {
+      "name": "cleave",
+      "from": 8,
+      "to": 11,
+      "direction": "forward"
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "x": 2,
+      "y": 2,
+      "w": 80,
+      "h": 80,
+      "durationMs": 160
+    },
+    {
+      "index": 1,
+      "x": 86,
+      "y": 2,
+      "w": 80,
+      "h": 80,
+      "durationMs": 160
+    },
+    {
+      "index": 2,
+      "x": 170,
+      "y": 2,
+      "w": 80,
+      "h": 80,
+      "durationMs": 160
+    },
+    {
+      "index": 3,
+      "x": 254,
+      "y": 2,
+      "w": 80,
+      "h": 80,
+      "durationMs": 160
+    },
+    {
+      "index": 4,
+      "x": 2,
+      "y": 86,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    },
+    {
+      "index": 5,
+      "x": 86,
+      "y": 86,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    },
+    {
+      "index": 6,
+      "x": 170,
+      "y": 86,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    },
+    {
+      "index": 7,
+      "x": 254,
+      "y": 86,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    },
+    {
+      "index": 8,
+      "x": 2,
+      "y": 170,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    },
+    {
+      "index": 9,
+      "x": 86,
+      "y": 170,
+      "w": 80,
+      "h": 80,
+      "durationMs": 160
+    },
+    {
+      "index": 10,
+      "x": 170,
+      "y": 170,
+      "w": 80,
+      "h": 80,
+      "durationMs": 150
+    },
+    {
+      "index": 11,
+      "x": 254,
+      "y": 170,
+      "w": 80,
+      "h": 80,
+      "durationMs": 130
+    }
+  ],
+  "image": "sentinel_atlas.png"
+}

@@ -1,0 +1,114 @@
+{
+  "packName": "暮雪金殿 · Twilight Snow Palace v2.0",
+  "masterPaletteCount": 64,
+  "assetsValidated": 12,
+  "allPassed": true,
+  "tilemapDeduplication": {
+    "tileWidth": 32,
+    "tileHeight": 32,
+    "uniqueTiles": 10
+  },
+  "biomeVariantProof": {
+    "variant": "moonlit_silver_night",
+    "totalPixelsChanged": 30404,
+    "sourceColorsNeverMatched": []
+  },
+  "results": [
+    {
+      "id": "twilight-heroine",
+      "size": "64x64",
+      "frames": 12,
+      "colors": 37,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-sentinel",
+      "size": "80x80",
+      "frames": 12,
+      "colors": 33,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-lantern",
+      "size": "48x64",
+      "frames": 6,
+      "colors": 14,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-brazier",
+      "size": "48x64",
+      "frames": 6,
+      "colors": 19,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-chest",
+      "size": "48x40",
+      "frames": 6,
+      "colors": 18,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-palace-hall",
+      "size": "256x124",
+      "frames": 1,
+      "colors": 29,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-snow-pine",
+      "size": "128x104",
+      "frames": 1,
+      "colors": 16,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-hud-status",
+      "size": "184x46",
+      "frames": 1,
+      "colors": 39,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-hud-skills",
+      "size": "108x36",
+      "frames": 1,
+      "colors": 23,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-level-terrain",
+      "size": "480x256",
+      "frames": 1,
+      "colors": 25,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-gameplay-mockup",
+      "size": "480x270",
+      "frames": 6,
+      "colors": 63,
+      "valid": true,
+      "unexpected": 0
+    },
+    {
+      "id": "twilight-asset-bible",
+      "size": "700x436",
+      "frames": 1,
+      "colors": 64,
+      "valid": true,
+      "unexpected": 0
+    }
+  ]
+}
