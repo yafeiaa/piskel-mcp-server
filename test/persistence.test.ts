@@ -10,9 +10,11 @@ import {
   resolveDataDir,
   ensureDataDir,
   loadAllProjects,
+  loadAllProjectsWithErrors,
   saveProject,
   deleteProjectFile,
   loadPalettes,
+  loadPalettesWithErrors,
   savePalettesToDisk,
 } from '../src/server/PiskelStore.js';
 
@@ -155,6 +157,44 @@ describe('Persistence', () => {
 
     const projects = loadAllProjects(TEST_DATA_DIR);
     expect(projects.size).toBe(0);
+  });
+
+  it('reports a corrupt project file alongside the projects that loaded', () => {
+    const piskel = new Piskel(8, 8, 1, { name: 'Good' });
+    piskel.addLayer(new Layer('L1'));
+    piskel.getLayerAt(0)!.addFrame(new Frame(8, 8));
+    saveProject(TEST_DATA_DIR, 'good', piskel);
+    fs.writeFileSync(
+      path.join(TEST_DATA_DIR, 'projects', 'corrupt.json'),
+      'not valid json',
+      'utf-8'
+    );
+
+    const { projects, errors } = loadAllProjectsWithErrors(TEST_DATA_DIR);
+    expect(projects.has('good')).toBe(true);
+    expect(projects.has('corrupt')).toBe(false);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].file).toBe('corrupt.json');
+    expect(errors[0].message.length).toBeGreaterThan(0);
+  });
+
+  it('reports a corrupt palettes file instead of presenting an empty state', () => {
+    ensureDataDir(TEST_DATA_DIR);
+    const palettesFile = path.join(TEST_DATA_DIR, 'palettes.json');
+    fs.writeFileSync(palettesFile, 'not valid json', 'utf-8');
+
+    const { palettes, errors } = loadPalettesWithErrors(TEST_DATA_DIR);
+    expect(palettes.size).toBe(0);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].file).toBe('palettes.json');
+    expect(errors[0].message.length).toBeGreaterThan(0);
+    // The corrupt file is left untouched for the user to repair.
+    expect(fs.readFileSync(palettesFile, 'utf-8')).toBe('not valid json');
+  });
+
+  it('reports no load errors for a clean data directory', () => {
+    expect(loadAllProjectsWithErrors(TEST_DATA_DIR).errors).toEqual([]);
+    expect(loadPalettesWithErrors(TEST_DATA_DIR).errors).toEqual([]);
   });
 
   it('should persist PiskelDescriptor description field', () => {
