@@ -36,10 +36,11 @@ import { intToHex, colorToInt, parseColor, rgbToHex } from '../core/color.js';
 import {
   resolveDataDir,
   ensureDataDir,
-  loadAllProjects,
+  loadAllProjectsWithErrors,
+  LoadError,
   saveProject,
   deleteProjectFile,
-  loadPalettes,
+  loadPalettesWithErrors,
   savePalettesToDisk,
 } from './PiskelStore.js';
 import {
@@ -77,14 +78,20 @@ export class PiskelServer {
   private server: Server;
   private projects: Map<string, Piskel>;
   private palettes: Map<string, Palette>;
+  private projectLoadErrors: LoadError[];
+  private paletteLoadErrors: LoadError[];
   private dataDir: string;
   private saveTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
 
   constructor(dataDir?: string) {
     this.dataDir = resolveDataDir(dataDir);
     ensureDataDir(this.dataDir);
-    this.projects = loadAllProjects(this.dataDir);
-    this.palettes = loadPalettes(this.dataDir);
+    const loadedProjects = loadAllProjectsWithErrors(this.dataDir);
+    this.projects = loadedProjects.projects;
+    this.projectLoadErrors = loadedProjects.errors;
+    const loadedPalettes = loadPalettesWithErrors(this.dataDir);
+    this.palettes = loadedPalettes.palettes;
+    this.paletteLoadErrors = loadedPalettes.errors;
 
     process.on('beforeExit', () => this.flushAllSaves());
 
@@ -1916,7 +1923,7 @@ export class PiskelServer {
         height: piskel.getHeight(),
       });
     }
-    return { projects };
+    return { projects, loadErrors: this.projectLoadErrors };
   }
 
   private deleteProject(projectId: string): object {
@@ -2735,12 +2742,25 @@ export class PiskelServer {
   }
 
   // Palette tool implementations
+  private assertPalettesWritable(): void {
+    if (this.paletteLoadErrors.length > 0) {
+      const detail = this.paletteLoadErrors
+        .map(e => `${e.file}: ${e.message}`)
+        .join('; ');
+      throw new Error(
+        `Refusing to modify palettes: the existing palettes file failed to load (${detail}). ` +
+        'Fix or remove it and restart the server, so its contents are not overwritten.'
+      );
+    }
+  }
+
   private createPaletteTool(
     paletteId: string,
     name?: string,
     colors?: string[],
     preset?: string
   ): object {
+    this.assertPalettesWritable();
     if (preset) {
       const presetPalette = getPresetPalette(preset);
       if (!presetPalette) {
@@ -2797,10 +2817,11 @@ export class PiskelServer {
 
     const presets = listPresetPalettes();
 
-    return { customPalettes: custom, availablePresets: presets };
+    return { customPalettes: custom, availablePresets: presets, loadErrors: this.paletteLoadErrors };
   }
 
   private addPaletteColorTool(paletteId: string, color: string): object {
+    this.assertPalettesWritable();
     const palette = this.palettes.get(paletteId);
     if (!palette) {
       throw new Error(`Palette "${paletteId}" not found`);
@@ -2816,6 +2837,7 @@ export class PiskelServer {
   }
 
   private removePaletteColorTool(paletteId: string, color: string): object {
+    this.assertPalettesWritable();
     const palette = this.palettes.get(paletteId);
     if (!palette) {
       throw new Error(`Palette "${paletteId}" not found`);
